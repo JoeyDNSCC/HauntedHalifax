@@ -6,6 +6,7 @@ import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.Favorite
 import androidx.compose.material.icons.filled.Map
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
@@ -16,13 +17,16 @@ import androidx.compose.material3.Text
 import androidx.compose.material3.TopAppBar
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.getValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.sp
+import androidx.navigation.NavGraph.Companion.findStartDestination
 import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
 import androidx.navigation.compose.currentBackStackEntryAsState
 import androidx.navigation.compose.rememberNavController
 import com.example.hauntedhalifax.MainViewModel
+import com.example.hauntedhalifax.ui.screens.Favourite
 import com.example.hauntedhalifax.ui.screens.MapScreen
 import com.example.hauntedhalifax.ui.theme.BodyFont
 import com.example.hauntedhalifax.ui.theme.Creepy
@@ -36,6 +40,8 @@ import com.example.hauntedhalifax.ui.theme.LightGreen
 fun Navigation(viewModel: MainViewModel) {
 
     val navController = rememberNavController()
+    val navBackStackEntry by navController.currentBackStackEntryAsState()
+    val currentRoute = navBackStackEntry?.destination?.route
 
     // Begin: Ask permission to get device location.
     // Note: If permission is previously granted, the dialog won't appear and refreshLocation() will get called.
@@ -55,7 +61,6 @@ fun Navigation(viewModel: MainViewModel) {
             )
         )
     }
-
     Scaffold(
         topBar = {
             TopAppBar(
@@ -72,8 +77,16 @@ fun Navigation(viewModel: MainViewModel) {
         bottomBar = {
             NavigationBar {
                 NavigationBarItem(
-                    selected = true,
-                    onClick = { },
+                    selected = currentRoute == "Map",
+                    onClick = {
+                        navController.navigate("Map") {
+                            popUpTo(navController.graph.findStartDestination().id) {
+                                saveState = true
+                            }
+                            launchSingleTop = true
+                            restoreState = true
+                        }
+                    },
                     icon = {
                         Icon(
                             imageVector = Icons.Default.Map,
@@ -84,6 +97,32 @@ fun Navigation(viewModel: MainViewModel) {
                     label = {
                         Text(
                             text = "Map",
+                            color = LightGreen,
+                            fontFamily = BodyFont
+                        )
+                    }
+                )
+                NavigationBarItem(
+                    selected = currentRoute == "Favourite",
+                    onClick = {
+                        navController.navigate("Favourite") {
+                            popUpTo(navController.graph.findStartDestination().id) {
+                                saveState = true
+                            }
+                            launchSingleTop = true
+                            restoreState = true
+                        }
+                    },
+                    icon = {
+                        Icon(
+                            imageVector = Icons.Default.Favorite,
+                            contentDescription = "Favourite",
+                            tint = LightGreen
+                        )
+                    },
+                    label = {
+                        Text(
+                            text = "Favourite",
                             color = LightGreen,
                             fontFamily = BodyFont
                         )
@@ -100,6 +139,9 @@ fun Navigation(viewModel: MainViewModel) {
         ) {
             composable("Map") {
                 MapScreen(viewModel) // we can instantiate this earlier if we need it for anything else
+            }
+            composable("Favourite") {
+                Favourite(viewModel)
             }
         }
     }
