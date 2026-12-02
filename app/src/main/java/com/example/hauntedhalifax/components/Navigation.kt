@@ -16,8 +16,13 @@ import androidx.compose.material3.Text
 import androidx.compose.material3.TopAppBar
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableIntStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.sp
+import androidx.lifecycle.viewmodel.compose.viewModel
 import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
 import androidx.navigation.compose.currentBackStackEntryAsState
@@ -36,6 +41,10 @@ import com.example.hauntedhalifax.ui.theme.LightGreen
 fun Navigation(viewModel: MainViewModel) {
 
     val navController = rememberNavController()
+    var selectedIndex by remember { mutableIntStateOf(0) } // default to map screen
+
+    // Initialize view model here & pass into different screens (shared viewModel)
+    val viewModel: MainViewModel = viewModel()
 
     // Begin: Ask permission to get device location.
     // Note: If permission is previously granted, the dialog won't appear and refreshLocation() will get called.
@@ -60,20 +69,27 @@ fun Navigation(viewModel: MainViewModel) {
         topBar = {
             TopAppBar(
                 title = {
-                    Text(
-                        text = "Haunted Halifax",
-                        color = LightGreen,
-                        fontFamily = Creepy,
-                        fontSize = 28.sp
-                    )
+                    if (selectedIndex == 0) {
+                        Text(
+                            text = "Haunted Halifax",
+                            color = LightGreen,
+                            fontFamily = Creepy,
+                            fontSize = 28.sp
+                        )
+                    } // else if == 1 : Text(favourites) once favourites screen is coded
                 }
             )
         },
         bottomBar = {
             NavigationBar {
+
+                // this is the map button
                 NavigationBarItem(
-                    selected = true,
-                    onClick = { },
+                    selected = selectedIndex == 0,
+                    onClick = {
+                        selectedIndex = 0
+                        navController.navigate(route="map") // for the NavHost
+                    },
                     icon = {
                         Icon(
                             imageVector = Icons.Default.Map,
@@ -95,11 +111,11 @@ fun Navigation(viewModel: MainViewModel) {
 
         NavHost(
             navController = navController,
-            startDestination = "Map",
+            startDestination = "map",
             modifier = Modifier.padding(innerPadding)
         ) {
-            composable("Map") {
-                MapScreen(viewModel) // we can instantiate this earlier if we need it for anything else
+            composable("map") {
+                MapScreen(viewModel)
             }
         }
     }
