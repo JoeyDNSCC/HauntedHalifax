@@ -26,7 +26,7 @@ import androidx.navigation.compose.composable
 import androidx.navigation.compose.currentBackStackEntryAsState
 import androidx.navigation.compose.rememberNavController
 import com.example.hauntedhalifax.MainViewModel
-import com.example.hauntedhalifax.ui.screens.Favourite
+import com.example.hauntedhalifax.ui.screens.Favorite
 import com.example.hauntedhalifax.ui.screens.MapScreen
 import com.example.hauntedhalifax.ui.theme.BodyFont
 import com.example.hauntedhalifax.ui.theme.Creepy
@@ -103,9 +103,9 @@ fun Navigation(viewModel: MainViewModel) {
                     }
                 )
                 NavigationBarItem(
-                    selected = currentRoute == "Favourite",
+                    selected = currentRoute == "Favorite",
                     onClick = {
-                        navController.navigate("Favourite") {
+                        navController.navigate("Favorite") {
                             popUpTo(navController.graph.findStartDestination().id) {
                                 saveState = true
                             }
@@ -116,7 +116,7 @@ fun Navigation(viewModel: MainViewModel) {
                     icon = {
                         Icon(
                             imageVector = Icons.Default.Favorite,
-                            contentDescription = "Favourite",
+                            contentDescription = "Favorite",
                             tint = LightGreen
                         )
                     },
@@ -140,8 +140,8 @@ fun Navigation(viewModel: MainViewModel) {
             composable("Map") {
                 MapScreen(viewModel) // we can instantiate this earlier if we need it for anything else
             }
-            composable("Favourite") {
-                Favourite(viewModel)
+            composable("Favorite") {
+                Favorite(viewModel)
             }
         }
     }
