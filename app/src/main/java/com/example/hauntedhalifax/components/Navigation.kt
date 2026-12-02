@@ -43,9 +43,6 @@ fun Navigation(viewModel: MainViewModel) {
     val navController = rememberNavController()
     var selectedIndex by remember { mutableIntStateOf(0) } // default to map screen
 
-    // Initialize view model here & pass into different screens (shared viewModel)
-    val viewModel: MainViewModel = viewModel()
-
     // Begin: Ask permission to get device location.
     // Note: If permission is previously granted, the dialog won't appear and refreshLocation() will get called.
     val launcher = rememberLauncherForActivityResult(
