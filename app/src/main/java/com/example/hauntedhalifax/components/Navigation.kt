@@ -22,10 +22,9 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.sp
-import androidx.lifecycle.viewmodel.compose.viewModel
+import androidx.navigation.NavGraph.Companion.findStartDestination
 import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
-import androidx.navigation.compose.currentBackStackEntryAsState
 import androidx.navigation.compose.rememberNavController
 import com.example.hauntedhalifax.MainViewModel
 import com.example.hauntedhalifax.ui.screens.MapScreen
@@ -81,11 +80,18 @@ fun Navigation(viewModel: MainViewModel) {
             NavigationBar {
 
                 // this is the map button
+                // copy/paste this element and change the relevant parts to create a new navbar item
                 NavigationBarItem(
                     selected = selectedIndex == 0,
                     onClick = {
                         selectedIndex = 0
-                        navController.navigate(route="map") // for the NavHost
+                        navController.navigate(route="map") {
+                            popUpTo(navController.graph.findStartDestination().id) {
+                                saveState = true
+                            }
+                            launchSingleTop = true
+                            restoreState = true
+                        } // for the NavHost
                     },
                     icon = {
                         Icon(
@@ -111,6 +117,7 @@ fun Navigation(viewModel: MainViewModel) {
             startDestination = "map",
             modifier = Modifier.padding(innerPadding)
         ) {
+            // route strings and their result go here
             composable("map") {
                 MapScreen(viewModel)
             }
