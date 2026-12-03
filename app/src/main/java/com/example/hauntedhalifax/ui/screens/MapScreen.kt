@@ -95,6 +95,7 @@ fun MapScreen(viewModel: MainViewModel) {
 
                 }
             }
+            //Initial commit for bottom sheet with building images
         }
     }
 }
