@@ -12,6 +12,9 @@ import androidx.compose.foundation.Image
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.material3.ExperimentalMaterial3Api
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.ModalBottomSheet
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.res.painterResource
@@ -36,7 +39,7 @@ import com.mapbox.maps.extension.compose.annotation.IconImage
 //icon stuff
 import com.mapbox.maps.extension.compose.annotation.rememberIconImage
 
-@OptIn(MapboxExperimental::class)
+@OptIn(MapboxExperimental::class, ExperimentalMaterial3Api::class)
 @Composable
 fun MapScreen(viewModel: MainViewModel) {
 
@@ -91,11 +94,26 @@ fun MapScreen(viewModel: MainViewModel) {
                         point = Point.fromLngLat(lng, lat)
                     ) {
                         iconImage = ghostIcon
+                        interactionsState.onClicked {
+                            viewModel.selectPlace(place)
+                            true
+                        }
                     }
 
                 }
             }
-            //Initial commit for bottom sheet with building images
+
+            viewModel.selectedPlace?.let { place ->
+                ModalBottomSheet(
+                    onDismissRequest = { viewModel.selectPlace(null) }
+                ) {
+                    Column(Modifier.padding(18.dp)) {
+                        Text(place.name, style = MaterialTheme.typography.titleLarge)
+                        Text(place.address)
+                        Text(place.description)
+                    }
+                }
+            }
         }
     }
 }
