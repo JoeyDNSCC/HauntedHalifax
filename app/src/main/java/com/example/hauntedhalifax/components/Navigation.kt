@@ -1,7 +1,6 @@
 package com.example.hauntedhalifax.components
 
 import android.Manifest
-import android.annotation.SuppressLint
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.layout.padding
@@ -16,8 +15,10 @@ import androidx.compose.material3.Text
 import androidx.compose.material3.TopAppBar
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.getValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.sp
+import androidx.navigation.NavGraph.Companion.findStartDestination
 import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
 import androidx.navigation.compose.currentBackStackEntryAsState
@@ -28,21 +29,21 @@ import com.example.hauntedhalifax.ui.theme.BodyFont
 import com.example.hauntedhalifax.ui.theme.Creepy
 import com.example.hauntedhalifax.ui.theme.LightGreen
 
-// code for switching screens will go here
-@SuppressLint("UnusedMaterial3ScaffoldPaddingParameter")
 //This OptIn is for the TopAppBar.
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun Navigation(viewModel: MainViewModel) {
 
     val navController = rememberNavController()
+    val navBackStackEntry by navController.currentBackStackEntryAsState()
+    val currentRoute = navBackStackEntry?.destination?.route
 
     // Begin: Ask permission to get device location.
     // Note: If permission is previously granted, the dialog won't appear and refreshLocation() will get called.
     val launcher = rememberLauncherForActivityResult(
         ActivityResultContracts.RequestMultiplePermissions()
     ) { results ->
-        if (results.values.any { it }) {
+        if (results.values.any { it }) { //
             viewModel.refreshLocation() // call a function to get the current location for device
         }
     }
@@ -61,7 +62,13 @@ fun Navigation(viewModel: MainViewModel) {
             TopAppBar(
                 title = {
                     Text(
-                        text = "Haunted Halifax",
+                        // just a switch case with different syntax
+                        // changes text depending on screen
+                        text = when (currentRoute) {
+                            "map" -> "Haunted Halifax"
+                            "favourites" -> "Favourites"
+                            else -> "Haunted Halifax"
+                        },
                         color = LightGreen,
                         fontFamily = Creepy,
                         fontSize = 28.sp
@@ -71,9 +78,20 @@ fun Navigation(viewModel: MainViewModel) {
         },
         bottomBar = {
             NavigationBar {
+
+                // this is the map button
+                // copy/paste this element and change the relevant parts to create a new navbar item
                 NavigationBarItem(
-                    selected = true,
-                    onClick = { },
+                    selected = currentRoute == "map",
+                    onClick = {
+                        navController.navigate("map") {
+                            popUpTo(navController.graph.findStartDestination().id) {
+                                saveState = true
+                            }
+                            launchSingleTop = true
+                            restoreState = true
+                        } // for the NavHost
+                    },
                     icon = {
                         Icon(
                             imageVector = Icons.Default.Map,
@@ -95,11 +113,12 @@ fun Navigation(viewModel: MainViewModel) {
 
         NavHost(
             navController = navController,
-            startDestination = "Map",
+            startDestination = "map",
             modifier = Modifier.padding(innerPadding)
         ) {
-            composable("Map") {
-                MapScreen(viewModel) // we can instantiate this earlier if we need it for anything else
+            // route strings and their result go here
+            composable("map") {
+                MapScreen(viewModel)
             }
         }
     }
