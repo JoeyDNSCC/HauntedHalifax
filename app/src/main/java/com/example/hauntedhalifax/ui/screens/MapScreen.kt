@@ -69,6 +69,19 @@ fun MapScreen(viewModel: MainViewModel) {
                 stroke = LightGreen,
                 innerColor = LightGreen
             )
+            viewModel.places.forEach { place ->
+                val lat = place.latitude
+                val lng = place.longitude
+                if (lat != null && lng != null) {
+                    Marker(
+                        point = Point.fromLngLat(lng, lat),
+                        text = place.name,
+                        color = NavyBlue,
+                        stroke = LightGreen,
+                        innerColor = LightGreen
+                    )
+                }
+            }
         }
     }
 }
