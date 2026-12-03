@@ -11,6 +11,7 @@ import androidx.lifecycle.AndroidViewModel
 import androidx.lifecycle.viewModelScope
 import androidx.room3.Room
 import com.example.hauntedhalifax.data.AppDatabase
+import com.example.hauntedhalifax.data.HauntedPlace
 import com.google.android.gms.location.LocationServices
 import com.google.android.gms.location.Priority
 import kotlinx.coroutines.launch
@@ -23,11 +24,12 @@ class MainViewModel(app: Application) : AndroidViewModel(app) {
 
     private val dao = db.hauntedPlaceDao()
 
+    var places by mutableStateOf<List<HauntedPlace>>(emptyList())
+        private set
 
-    // Should print 16 if db is working
     init {
         viewModelScope.launch {
-            Log.i("MainViewModel", "Ids in db: ${dao.getAll().size}")
+            places = dao.getAll()
         }
     }
 
