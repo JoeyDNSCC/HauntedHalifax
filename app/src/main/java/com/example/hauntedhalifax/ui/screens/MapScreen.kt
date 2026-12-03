@@ -83,16 +83,16 @@ fun MapScreen(viewModel: MainViewModel) {
                 innerColor = LightGreen
             )
           
-          viewModel.places.forEach { place ->
+            viewModel.places.forEach { place ->
                 val lat = place.latitude
                 val lng = place.longitude
                 if (lat != null && lng != null) {
-                  PointAnnotation(
-                      point = Point.fromLngLat(lng, lat)
-                  ) {
-                      iconImage = ghostIcon
+                    PointAnnotation(
+                        point = Point.fromLngLat(lng, lat)
+                    ) {
+                        iconImage = ghostIcon
                     }
-                  )
+
                 }
             }
         }
