@@ -10,10 +10,18 @@ import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.material3.ExperimentalMaterial3Api
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.ModalBottomSheet
+import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.layout.ContentScale
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.unit.dp
 import com.example.hauntedhalifax.MainViewModel
@@ -36,7 +44,7 @@ import com.mapbox.maps.extension.compose.annotation.IconImage
 //icon stuff
 import com.mapbox.maps.extension.compose.annotation.rememberIconImage
 
-@OptIn(MapboxExperimental::class)
+@OptIn(MapboxExperimental::class, ExperimentalMaterial3Api::class)
 @Composable
 fun MapScreen(viewModel: MainViewModel) {
 
@@ -91,8 +99,55 @@ fun MapScreen(viewModel: MainViewModel) {
                         point = Point.fromLngLat(lng, lat)
                     ) {
                         iconImage = ghostIcon
+                        interactionsState.onClicked {
+                            viewModel.selectPlace(place)
+                            true
+                        }
                     }
 
+                }
+            }
+
+            viewModel.selectedPlace?.let { place ->
+                ModalBottomSheet(
+                    onDismissRequest = { viewModel.selectPlace(null) }
+                ) {
+                    Column(Modifier.padding(18.dp)) {
+                        Text(place.name, style = MaterialTheme.typography.titleLarge)
+                        Text(place.address)
+
+                        val imgId = when (place.imageName) {
+                            "five_fishermen" -> R.drawable.five_fishermen
+                            "citadel" -> R.drawable.citadel
+                            "st_paul_anglican_church" -> R.drawable.st_paul_anglican_church
+                            "alexander_keiths" -> R.drawable.alexander_keiths
+                            "henry_house" -> R.drawable.henry_house
+                            "waverley_inn" -> R.drawable.waverley_inn
+                            "neptune_theatre" -> R.drawable.neptune_theatre
+                            "old_burying_ground" -> R.drawable.old_burying_ground
+                            "shirreff_hall" -> R.drawable.shirreff_hall
+                            "stoddard_house" -> R.drawable.stoddard_house
+                            "caldwell_hill_house" -> R.drawable.caldwell_hill_house
+                            "mcnabs_island" -> R.drawable.mcnabs_island
+                            "all_saints_cathedral" -> R.drawable.all_saints_cathedral
+                            "chebucto_road_school" -> R.drawable.chebucto_road_school
+                            "halifax_armoury" -> R.drawable.halifax_armoury
+                            "halifax_club" -> R.drawable.halifax_club
+                            else -> null
+                        }
+
+                        if (imgId != null) {
+                            Image(
+                                painter = painterResource(imgId),
+                                contentDescription = place.name,
+                                modifier = Modifier.fillMaxWidth().height(200.dp),
+                                contentScale = ContentScale.Fit
+                            )
+                        }
+                    }
+
+
+                    Text(place.description)
                 }
             }
         }
