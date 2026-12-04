@@ -146,7 +146,7 @@ fun MapScreen(viewModel: MainViewModel) {
                         }
                     }
 
-
+                    //Initial commit for Favorites / new table
                     Text(place.description)
                 }
             }
