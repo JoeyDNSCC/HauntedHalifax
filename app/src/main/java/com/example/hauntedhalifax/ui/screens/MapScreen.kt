@@ -11,21 +11,32 @@ import android.os.Bundle
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
 import androidx.compose.foundation.Image
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.verticalScroll
+import androidx.compose.material3.Button
+import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.ModalBottomSheet
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.painterResource
+import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
 import com.example.hauntedhalifax.MainViewModel
 import com.example.hauntedhalifax.data.HauntedLocation
 import com.example.hauntedhalifax.ui.theme.LightGreen
@@ -42,6 +53,8 @@ import com.mapbox.maps.Style
 import com.mapbox.maps.extension.compose.style.MapStyle
 import com.mapbox.maps.extension.compose.annotation.generated.PointAnnotation
 import com.example.hauntedhalifax.R
+import com.example.hauntedhalifax.ui.theme.BodyFont
+import com.example.hauntedhalifax.ui.theme.Creepy
 import com.mapbox.maps.extension.compose.annotation.IconImage
 //icon stuff
 import com.mapbox.maps.extension.compose.annotation.rememberIconImage
@@ -112,11 +125,30 @@ fun MapScreen(viewModel: MainViewModel) {
 
             viewModel.selectedPlace?.let { place ->
                 ModalBottomSheet(
-                    onDismissRequest = { viewModel.selectPlace(null) }
+                    onDismissRequest = { viewModel.selectPlace(null) },
+                    containerColor = MaterialTheme.colorScheme.surface,
+                    contentColor = MaterialTheme.colorScheme.onSurface
                 ) {
-                    Column(Modifier.padding(18.dp)) {
-                        Text(place.name, style = MaterialTheme.typography.titleLarge)
-                        Text(place.address)
+                    Column(
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .padding(start = 18.dp, end = 18.dp, top = 12.dp, bottom = 24.dp),
+                        verticalArrangement = Arrangement.spacedBy(8.dp)
+                    ) {
+                        Text(
+                            text = place.name,
+                            style = MaterialTheme.typography.titleLarge,
+                            fontFamily = Creepy,
+                            color = MaterialTheme.colorScheme.primary
+                        )
+                        Text(
+                            text = place.address,
+                            fontFamily = BodyFont,
+                            fontSize = 14.sp,
+                            color = MaterialTheme.colorScheme.onSurface
+                        )
+
+                        Spacer(modifier = Modifier.height(12.dp))
 
                         val imgId = when (place.imageName) {
                             "five_fishermen" -> R.drawable.five_fishermen
@@ -140,16 +172,71 @@ fun MapScreen(viewModel: MainViewModel) {
 
                         if (imgId != null) {
                             Image(
-                                painter = painterResource(imgId),
+                                painter = painterResource(id=imgId),
                                 contentDescription = place.name,
-                                modifier = Modifier.fillMaxWidth().height(200.dp),
-                                contentScale = ContentScale.Fit
+                                modifier = Modifier
+                                    .padding(horizontal = 20.dp)
+                                    .fillMaxWidth()
+                                    .height(200.dp)
+                                    .clip(RoundedCornerShape(12.dp)),
+                                contentScale = ContentScale.Crop
                             )
                         }
                     }
 
-
-                    Text(place.description)
+                    Text(
+                        text = place.description,
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .padding(start = 30.dp, end = 14.dp),
+                        fontFamily = BodyFont,
+                        fontSize = 15.sp,
+                        lineHeight = 22.sp,
+                        textAlign = TextAlign.Justify,
+                        color = MaterialTheme.colorScheme.onSurface
+                    )
+                    // for buttons
+                    Row(
+                        modifier = Modifier.fillMaxWidth().padding(start = 40.dp, end = 14.dp),
+                        horizontalArrangement = Arrangement.spacedBy(8.dp)
+                    ) {
+                        Button(
+                            onClick = {},
+                            colors = ButtonDefaults.buttonColors(
+                                containerColor = MaterialTheme.colorScheme.primary,
+                                contentColor = MaterialTheme.colorScheme.onPrimary
+                            )
+                        ) {
+                            Text(
+                                text = "Button 1",
+                                fontFamily = BodyFont
+                            )
+                        }
+                        Button(
+                            onClick = {},
+                            colors = ButtonDefaults.buttonColors(
+                                containerColor = MaterialTheme.colorScheme.primary,
+                                contentColor = MaterialTheme.colorScheme.onPrimary
+                            )
+                        ) {
+                            Text(
+                                text = "Button 2",
+                                fontFamily = BodyFont
+                            )
+                        }
+                        Button(
+                            onClick = {},
+                            colors = ButtonDefaults.buttonColors(
+                                containerColor = MaterialTheme.colorScheme.primary,
+                                contentColor = MaterialTheme.colorScheme.onPrimary
+                            )
+                        ) {
+                            Text(
+                                text = "Button 3",
+                                fontFamily = BodyFont
+                            )
+                        }
+                    }
                 }
             }
         }
