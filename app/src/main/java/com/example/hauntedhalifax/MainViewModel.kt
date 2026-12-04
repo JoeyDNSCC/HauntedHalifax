@@ -27,6 +27,13 @@ class MainViewModel(app: Application) : AndroidViewModel(app) {
     var places by mutableStateOf<List<HauntedPlace>>(emptyList())
         private set
 
+    var selectedPlace by mutableStateOf<HauntedPlace?>(null)
+        private set
+
+    fun selectPlace(place: HauntedPlace?) {
+        selectedPlace = place
+    }
+
     init {
         viewModelScope.launch {
             places = dao.getAll()
