@@ -24,6 +24,7 @@ import androidx.navigation.compose.composable
 import androidx.navigation.compose.currentBackStackEntryAsState
 import androidx.navigation.compose.rememberNavController
 import com.example.hauntedhalifax.MainViewModel
+import com.example.hauntedhalifax.ui.screens.FavouritesScreen
 import com.example.hauntedhalifax.ui.screens.MapScreen
 import com.example.hauntedhalifax.ui.theme.BodyFont
 import com.example.hauntedhalifax.ui.theme.Creepy
@@ -107,6 +108,32 @@ fun Navigation(viewModel: MainViewModel) {
                         )
                     }
                 )
+                NavigationBarItem(
+                    selected = currentRoute == "favourites",
+                    onClick = {
+                        navController.navigate("favourites") {
+                            popUpTo(navController.graph.findStartDestination().id) {
+                                saveState = true
+                            }
+                            launchSingleTop = true
+                            restoreState = true
+                        }
+                    },
+                    icon = {
+                        Icon(
+                            imageVector = Icons.Default.Map,
+                            contentDescription = "Favourites",
+                            tint = LightGreen
+                        )
+                    },
+                    label = {
+                        Text(
+                            text = "Favourites",
+                            color = LightGreen,
+                            fontFamily = BodyFont
+                        )
+                    }
+                )
             }
         }
     ) { innerPadding ->
@@ -119,6 +146,9 @@ fun Navigation(viewModel: MainViewModel) {
             // route strings and their result go here
             composable("map") {
                 MapScreen(viewModel)
+            }
+            composable("favourites") {
+                FavouritesScreen(viewModel, onPlaceClick = {navController.navigate("map")})
             }
         }
     }

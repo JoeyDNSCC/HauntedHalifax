@@ -14,6 +14,7 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.material3.Button
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.ModalBottomSheet
@@ -49,21 +50,22 @@ import com.mapbox.maps.extension.compose.annotation.rememberIconImage
 fun MapScreen(viewModel: MainViewModel) {
 
     val location = viewModel.location
-    val ghostIcon = rememberIconImage(R.drawable.ghostpoi
-    )
+    val ghostIcon = rememberIconImage(R.drawable.ghostpoi)
 
     if (location == null) {
         Text("Loading...")
     } 
     else {
+        val selected = viewModel.selectedPlace
+        val lat = selected?.latitude ?: location.latitude
+        val lng = selected?.longitude ?: location.longitude
 
-        //
         MapboxMap(
             Modifier.fillMaxSize(),
             mapViewportState = rememberMapViewportState {
                 setCameraOptions {
                     zoom(15.0)
-                    center(Point.fromLngLat(location.longitude, location.latitude))
+                    center(Point.fromLngLat(lng, lat))
                     pitch(0.0)
                     bearing(0.0)
                 }
@@ -146,6 +148,9 @@ fun MapScreen(viewModel: MainViewModel) {
                         }
                     }
 
+                    Button(onClick = { viewModel.toggleFavourite(place) }) {
+                        Text(if (viewModel.isSelectedFavourite) "REMOVE FAVE" else "ADD FAVE")
+                    }
 
                     Text(place.description)
                 }
