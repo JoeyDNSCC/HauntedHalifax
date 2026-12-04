@@ -23,7 +23,7 @@ fun FavouritesScreen(viewModel: MainViewModel) {
     // this temporarily will use viewModel.places
     // instead of favourites
     // as the functionality has yet to be implemented
-
+    //
     LazyColumn(verticalArrangement = Arrangement.spacedBy(12.dp),
         modifier = Modifier
             .fillMaxSize()
