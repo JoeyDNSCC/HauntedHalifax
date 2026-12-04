@@ -148,7 +148,7 @@ fun Navigation(viewModel: MainViewModel) {
                 MapScreen(viewModel)
             }
             composable("favourites") {
-                FavouritesScreen(viewModel)
+                FavouritesScreen(viewModel, onPlaceClick = {navController.navigate("map")})
             }
         }
     }

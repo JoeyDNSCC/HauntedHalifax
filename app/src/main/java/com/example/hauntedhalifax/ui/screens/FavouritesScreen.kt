@@ -1,6 +1,7 @@
 package com.example.hauntedhalifax.ui.screens
 
 import androidx.compose.foundation.background
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -24,41 +25,56 @@ import com.example.hauntedhalifax.ui.theme.LightPurple
 import com.example.hauntedhalifax.ui.theme.NavyBlue
 
 @Composable
-fun FavouritesScreen(viewModel: MainViewModel) {
-    if (viewModel.favourites.isEmpty()) {
-        Text("NO FAVOURITES YET,\n ADD SOME ON MAP SCREEN",
-            color = LightGreen)
-    }
+fun FavouritesScreen(
+    viewModel: MainViewModel,
+    onPlaceClick: () -> Unit
+) {
     LazyColumn(verticalArrangement = Arrangement.spacedBy(12.dp),
         modifier = Modifier
             .fillMaxSize()
             .background(BackgroundBlack)
     ) {
-        items(items = viewModel.favourites) { item ->
-            Card(
-                modifier = Modifier.fillMaxWidth(),
-                elevation = CardDefaults.cardElevation(
-                    defaultElevation = 2.dp
-                ),
-                colors = CardDefaults.cardColors(
-                    containerColor = NavyBlue
+        if (viewModel.favourites.isEmpty()) {
+            item {
+                Text("NO FAVOURITES YET,\nADD SOME ON MAP SCREEN",
+                    modifier = Modifier.padding(16.dp),
+                    color = LightGreen
                 )
-            ) {
-                Row() {
-                    Column(
-                        modifier = Modifier.padding(16.dp)
-                    ) {
-                        Text(
-                            text = item.name,
-                            color = LightGreen
-                        )
-                        Text(
-                            text = item.address,
-                            color = LightGreen
-                        )
-                    }
-                    Button(onClick = { viewModel.toggleFavourite(item) }) {
-                        Text("Remove", color = LightGreen)
+            }
+        } else {
+            items(items = viewModel.favourites) { item ->
+                Card(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .clickable {
+                            viewModel.selectPlace(item)
+                            onPlaceClick()
+                        },
+                    elevation = CardDefaults.cardElevation(
+                        defaultElevation = 2.dp
+                    ),
+                    colors = CardDefaults.cardColors(
+                        containerColor = NavyBlue
+                    )
+                ) {
+                    Row() {
+                        Column(
+                            modifier = Modifier
+                                .padding(16.dp)
+                                .weight(1f)
+                        ) {
+                            Text(
+                                text = item.name,
+                                color = LightGreen
+                            )
+                            Text(
+                                text = item.address,
+                                color = LightGreen
+                            )
+                        }
+                        Button(onClick = { viewModel.toggleFavourite(item) }) {
+                            Text("Remove")
+                        }
                     }
                 }
             }
