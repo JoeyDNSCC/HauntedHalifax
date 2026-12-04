@@ -9,6 +9,7 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
+import androidx.compose.material3.Button
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.Text
@@ -24,17 +25,16 @@ import com.example.hauntedhalifax.ui.theme.NavyBlue
 
 @Composable
 fun FavouritesScreen(viewModel: MainViewModel) {
-
-    // this temporarily will use viewModel.places
-    // instead of favourites
-    // as the functionality has yet to be implemented
-
+    if (viewModel.favourites.isEmpty()) {
+        Text("NO FAVOURITES YET,\n ADD SOME ON MAP SCREEN",
+            color = LightGreen)
+    }
     LazyColumn(verticalArrangement = Arrangement.spacedBy(12.dp),
         modifier = Modifier
             .fillMaxSize()
             .background(BackgroundBlack)
     ) {
-        items(items = viewModel.places) { item ->
+        items(items = viewModel.favourites) { item ->
             Card(
                 modifier = Modifier.fillMaxWidth(),
                 elevation = CardDefaults.cardElevation(
@@ -57,10 +57,10 @@ fun FavouritesScreen(viewModel: MainViewModel) {
                             color = LightGreen
                         )
                     }
+                    Button(onClick = { viewModel.toggleFavourite(item) }) {
+                        Text("Remove", color = LightGreen)
+                    }
                 }
-
-                // delete button goes here
-
             }
         }
     }

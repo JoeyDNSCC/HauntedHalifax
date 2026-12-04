@@ -14,6 +14,7 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.material3.Button
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.ModalBottomSheet
@@ -146,7 +147,10 @@ fun MapScreen(viewModel: MainViewModel) {
                         }
                     }
 
-                    //Initial commit for Favorites / new table
+                    Button(onClick = { viewModel.toggleFavourite(place) }) {
+                        Text(if (viewModel.isSelectedFavourite) "REMOVE FAVE" else "ADD FAVE")
+                    }
+
                     Text(place.description)
                 }
             }
