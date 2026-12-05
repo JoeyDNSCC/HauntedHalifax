@@ -8,10 +8,63 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
 import androidx.lifecycle.AndroidViewModel
+import androidx.lifecycle.viewModelScope
+import androidx.room3.Room
+import com.example.hauntedhalifax.data.AppDatabase
+import com.example.hauntedhalifax.data.Favourite
+import com.example.hauntedhalifax.data.HauntedPlace
+import com.example.hauntedhalifax.data.MIGRATION_1_2
 import com.google.android.gms.location.LocationServices
 import com.google.android.gms.location.Priority
+import kotlinx.coroutines.launch
 
 class MainViewModel(app: Application) : AndroidViewModel(app) {
+
+    private val db = Room.databaseBuilder<AppDatabase>(app, "haunted_halifax.db")
+        .createFromAsset("database/haunted_halifax.db")
+        .addMigrations(MIGRATION_1_2)
+        .build()
+
+    private val dao = db.hauntedPlaceDao()
+    private val favDao = db.favouriteDao()
+
+    var places by mutableStateOf<List<HauntedPlace>>(emptyList())
+        private set
+
+    var selectedPlace by mutableStateOf<HauntedPlace?>(null)
+        private set
+
+    var favourites by mutableStateOf<List<HauntedPlace>>(emptyList())
+        private set
+
+    var isSelectedFavourite by mutableStateOf(false)
+        private set
+
+    fun selectPlace(place: HauntedPlace?) {
+        selectedPlace = place
+        viewModelScope.launch {
+            isSelectedFavourite = place != null && favDao.isFavourite(place.id)
+        }
+    }
+
+    fun toggleFavourite(place: HauntedPlace) {
+        viewModelScope.launch {
+            if (favDao.isFavourite(place.id)) {
+                favDao.removeFavourite(place.id)
+            } else {
+                favDao.addFavourite(Favourite(place.id))
+            }
+            favourites = favDao.getFavourites()
+            isSelectedFavourite = selectedPlace?.let { favDao.isFavourite(it.id) } ?: false
+        }
+    }
+
+    init {
+        viewModelScope.launch {
+            places = dao.getAll()
+            favourites = favDao.getFavourites()
+        }
+    }
 
     private val fusedLocationClient = LocationServices.getFusedLocationProviderClient(app)
     var location by mutableStateOf<Location?>(null) // NOTE: import Android's built-in Location class  android.location.Location

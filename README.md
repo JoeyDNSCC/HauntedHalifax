@@ -1,10 +1,5 @@
 # Haunted Halifax
-
 An Android app that shows famous haunted places around Halifax on an interactive map, providing users with information about each location.
-
-## Overview
-
-CityMap is developed using modern Android technologies and provides an interactive geographical interface for discovering locations of interest.
 
 ## Technologies
 - Kotlin
@@ -13,62 +8,59 @@ CityMap is developed using modern Android technologies and provides an interacti
 - Room Database
 
 ## Architecture
-
 The application follows a layered MVVM architecture.
-
 - **UI Layer:** Jetpack Compose screens and ViewModels.
 - **Data Layer:** Repositories, Room database, DAOs, and entities.
 - **Map Layer:** Mapbox integration and geographical markers.
+
 ## Features
 - Interactive city map
 - Location markers
 - Location information and descriptions
 - Local database integration
-- Location filtering and searching
+- Save favourite locations
+
 ## Getting Started
-1. Clone the repository.
-2. Open the project in Android Studio.
-3. Configure your local Mapbox access token in local.properties.
-4. Sync Gradle.
-5. Build and run the application.
-## Development Workflow
+1. Clone the repository and open in Android Studio.
+2. Add `app/src/main/res/values/developer-config.xml` to your `.gitignore` file if it is not already there.
+3. Navigate to the project's `src/main/res/values` folder and make a new file titled `developer-config.xml`.
+4. Log in to Mapbox and create a `mapbox_access_token`.
+5. Paste the following into your `developer-config.xml`, inserting your token into the `<string>` resource:
+    ```xml
+    <resources xmlns:tools="http://schemas.android.com/tools">
+        <string name="mapbox_access_token" translatable="false" tools:ignore="UnusedResources">PASTE_YOUR_TOKEN_HERE</string>
+    </resources>
+    ```
+6. Test that it worked by entering `git check-ignore ABSOLUTE_PATH`, replacing `ABSOLUTE_PATH` with the absolute path to your `developer-config.xml`. If there is no return, you probably have a typo and should restart from step 3. If it echos the path back to you, it worked.
+7. Save and Sync Gradle.
+8. Build and run the application.
+
+## Branch Naming Convention
 - `main`: Stable application code.
 - `develop`: Integration branch.
-- `feature/*`: Individual feature development.
-- `bugfix/*`: Bug fixes.
+- `feature/*`: Developing new functionality.
+- `task/*`: Improvements or maintenance.
+- `docs/*`: Updating documentation or code comments.
+- `bug/*`: Bug fixes.
 
-## To add a Feature
+## Contribute to the Repository
 - Pull the latest `develop` branch
   - `git checkout develop`
   - `git pull origin develop`
-- Create new branch called `feature/name-of-feature`
+- Create new branch, following the naming convention above
   - `git checkout -b feature/name-of-feature`
 - Code, commit, push to your branch
   - `git add .`
   - `git commit -m "commit message here"`
   - `git push -u origin feature/name-of-feature`
 - Open pull request to `develop`
-  - on Github, create a PR from `feature/name-of-feature` into `develop`
+  - on GitHub, create a PR from `feature/name-of-feature` into `develop`
   - describe what you changed and state what needs testing
 - I'll review changes before you merge
   - check the code, test it, and either approve it or ask you to change something
   - once approved and all tests pass, merge the PR
 
 All changes must be submitted through pull requests and reviewed before merging.
-
-### Commit message convention
-`type of change: description of change`
-
-**For example:**
-- `feat: add Mapbox integration`
-- `feat: implement location details screen`
-- `fix: correct map marker positioning`
-- `fix: resolve Room database query issue`
-- `refactor: reorganize location repository`
-- `docs: update README`
-- `test: add location repository tests`
-
-Keeping the convention should make it easier to go through commit history
 
 ## Contributors
 Dev | Role
