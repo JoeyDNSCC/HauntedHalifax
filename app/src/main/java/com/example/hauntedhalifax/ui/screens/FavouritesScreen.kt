@@ -16,12 +16,10 @@ import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.unit.dp
 import com.example.hauntedhalifax.MainViewModel
 import com.example.hauntedhalifax.ui.theme.BackgroundBlack
 import com.example.hauntedhalifax.ui.theme.LightGreen
-import com.example.hauntedhalifax.ui.theme.LightPurple
 import com.example.hauntedhalifax.ui.theme.NavyBlue
 
 @Composable
@@ -57,7 +55,7 @@ fun FavouritesScreen(
                         containerColor = NavyBlue
                     )
                 ) {
-                    Row() {
+                    Row {
                         Column(
                             modifier = Modifier
                                 .padding(16.dp)
