@@ -64,21 +64,22 @@ import com.mapbox.maps.extension.compose.annotation.rememberIconImage
 fun MapScreen(viewModel: MainViewModel) {
 
     val location = viewModel.location
-    val ghostIcon = rememberIconImage(R.drawable.ghostpoi
-    )
+    val ghostIcon = rememberIconImage(R.drawable.ghostpoi)
 
     if (location == null) {
         Text("Loading...")
     } 
     else {
+        val selected = viewModel.selectedPlace
+        val lat = selected?.latitude ?: location.latitude
+        val lng = selected?.longitude ?: location.longitude
 
-        //
         MapboxMap(
             Modifier.fillMaxSize(),
             mapViewportState = rememberMapViewportState {
                 setCameraOptions {
                     zoom(15.0)
-                    center(Point.fromLngLat(location.longitude, location.latitude))
+                    center(Point.fromLngLat(lng, lat))
                     pitch(0.0)
                     bearing(0.0)
                 }
@@ -183,7 +184,15 @@ fun MapScreen(viewModel: MainViewModel) {
                             )
                         }
                     }
-
+                    // for buttons
+                    Row(
+                        modifier = Modifier.fillMaxWidth().padding(start = 40.dp, end = 14.dp),
+                        horizontalArrangement = Arrangement.spacedBy(8.dp)
+                    ) {
+                        Button(onClick = { viewModel.toggleFavourite(place) }) {
+                        Text(if (viewModel.isSelectedFavourite) "REMOVE FAVE" else "ADD FAVE")
+                    }
+                    }
                     Text(
                         text = place.description,
                         modifier = Modifier
@@ -195,48 +204,6 @@ fun MapScreen(viewModel: MainViewModel) {
                         textAlign = TextAlign.Justify,
                         color = MaterialTheme.colorScheme.onSurface
                     )
-                    // for buttons
-                    Row(
-                        modifier = Modifier.fillMaxWidth().padding(start = 40.dp, end = 14.dp),
-                        horizontalArrangement = Arrangement.spacedBy(8.dp)
-                    ) {
-                        Button(
-                            onClick = {},
-                            colors = ButtonDefaults.buttonColors(
-                                containerColor = MaterialTheme.colorScheme.primary,
-                                contentColor = MaterialTheme.colorScheme.onPrimary
-                            )
-                        ) {
-                            Text(
-                                text = "Button 1",
-                                fontFamily = BodyFont
-                            )
-                        }
-                        Button(
-                            onClick = {},
-                            colors = ButtonDefaults.buttonColors(
-                                containerColor = MaterialTheme.colorScheme.primary,
-                                contentColor = MaterialTheme.colorScheme.onPrimary
-                            )
-                        ) {
-                            Text(
-                                text = "Button 2",
-                                fontFamily = BodyFont
-                            )
-                        }
-                        Button(
-                            onClick = {},
-                            colors = ButtonDefaults.buttonColors(
-                                containerColor = MaterialTheme.colorScheme.primary,
-                                contentColor = MaterialTheme.colorScheme.onPrimary
-                            )
-                        ) {
-                            Text(
-                                text = "Button 3",
-                                fontFamily = BodyFont
-                            )
-                        }
-                    }
                 }
             }
         }

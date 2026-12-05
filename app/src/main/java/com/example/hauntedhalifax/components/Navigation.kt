@@ -26,7 +26,7 @@ import androidx.navigation.compose.composable
 import androidx.navigation.compose.currentBackStackEntryAsState
 import androidx.navigation.compose.rememberNavController
 import com.example.hauntedhalifax.MainViewModel
-import com.example.hauntedhalifax.ui.screens.Favourite
+import com.example.hauntedhalifax.ui.screens.FavouritesScreen
 import com.example.hauntedhalifax.ui.screens.MapScreen
 import com.example.hauntedhalifax.ui.theme.BodyFont
 import com.example.hauntedhalifax.ui.theme.Creepy
@@ -103,9 +103,9 @@ fun Navigation(viewModel: MainViewModel) {
                     }
                 )
                 NavigationBarItem(
-                    selected = currentRoute == "Favourite",
+                    selected = currentRoute == "favourites",
                     onClick = {
-                        navController.navigate("Favourite") {
+                        navController.navigate("favourites") {
                             popUpTo(navController.graph.findStartDestination().id) {
                                 saveState = true
                             }
@@ -116,13 +116,13 @@ fun Navigation(viewModel: MainViewModel) {
                     icon = {
                         Icon(
                             imageVector = Icons.Default.Favorite,
-                            contentDescription = "Favourite",
+                            contentDescription = "Favourite Icon",
                             tint = LightGreen
                         )
                     },
                     label = {
                         Text(
-                            text = "Favourite",
+                            text = "Favourites",
                             color = LightGreen,
                             fontFamily = BodyFont
                         )
@@ -142,6 +142,9 @@ fun Navigation(viewModel: MainViewModel) {
             }
             composable("Favourite") {
                 Favourite(viewModel)
+            }
+            composable("favourites") {
+                FavouritesScreen(viewModel, onPlaceClick = {navController.navigate("map")})
             }
         }
     }
