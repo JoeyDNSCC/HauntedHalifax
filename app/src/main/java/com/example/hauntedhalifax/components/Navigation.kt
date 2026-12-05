@@ -5,6 +5,7 @@ import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.Favorite
 import androidx.compose.material.icons.filled.Map
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
@@ -121,8 +122,8 @@ fun Navigation(viewModel: MainViewModel) {
                     },
                     icon = {
                         Icon(
-                            imageVector = Icons.Default.Map,
-                            contentDescription = "Favourites",
+                            imageVector = Icons.Default.Favorite,
+                            contentDescription = "Favourite Icon",
                             tint = LightGreen
                         )
                     },
