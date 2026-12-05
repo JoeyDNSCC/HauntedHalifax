@@ -6,12 +6,16 @@ import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Map
+import androidx.compose.material.icons.filled.NightsStay
 import androidx.compose.material3.AlertDialogDefaults.containerColor
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButton
 import androidx.compose.material3.NavigationBar
 import androidx.compose.material3.NavigationBarItem
 import androidx.compose.material3.Scaffold
+import androidx.compose.material3.Switch
+import androidx.compose.material3.SwitchDefaults
 import androidx.compose.material3.Text
 import androidx.compose.material3.TopAppBar
 import androidx.compose.material3.TopAppBarDefaults.topAppBarColors
@@ -27,11 +31,15 @@ import androidx.navigation.compose.currentBackStackEntryAsState
 import androidx.navigation.compose.rememberNavController
 import com.example.hauntedhalifax.MainViewModel
 import com.example.hauntedhalifax.ui.screens.MapScreen
+import com.example.hauntedhalifax.ui.theme.AnneRice
 import com.example.hauntedhalifax.ui.theme.BodyFont
 import com.example.hauntedhalifax.ui.theme.Creepy
 import com.example.hauntedhalifax.ui.theme.GoosebumpsTheme
+import com.example.hauntedhalifax.ui.theme.HalloweenDarkGrey
+import com.example.hauntedhalifax.ui.theme.HalloweenOrange
 import com.example.hauntedhalifax.ui.theme.HalloweenTheme
 import com.example.hauntedhalifax.ui.theme.LightGreen
+import com.example.hauntedhalifax.ui.theme.NavyBlue
 
 //This OptIn is for the TopAppBar.
 @OptIn(ExperimentalMaterial3Api::class)
@@ -39,12 +47,24 @@ import com.example.hauntedhalifax.ui.theme.LightGreen
 
 
 fun Navigation(viewModel: MainViewModel) {
-    val halloweenMode = false;
+
 
     val navController = rememberNavController()
     val navBackStackEntry by navController.currentBackStackEntryAsState()
     val currentRoute = navBackStackEntry?.destination?.route
-    val currentTheme = GoosebumpsTheme
+    //Variables to switch from regular to dark mode
+    //Colour
+    val currentTheme =
+        if (viewModel.halloweenMode)
+            HalloweenTheme
+        else
+            GoosebumpsTheme
+    //Font
+    val currentDisplayFont =
+        if (viewModel.halloweenMode)
+            AnneRice
+        else
+            Creepy
 
     // Begin: Ask permission to get device location.
     // Note: If permission is previously granted, the dialog won't appear and refreshLocation() will get called.
@@ -81,11 +101,30 @@ fun Navigation(viewModel: MainViewModel) {
                             else -> "Haunted Halifax"
                         },
                         color = currentTheme.accent,
-                        fontFamily = Creepy,
+                        fontFamily = currentDisplayFont,
                         fontSize = 28.sp
                     )
+                },
+                actions = {
+
+                    Switch(
+                        checked = viewModel.halloweenMode,
+                        onCheckedChange = {
+                            viewModel.toggleTheme()
+                        },
+                        colors = SwitchDefaults.colors(
+                            checkedThumbColor = HalloweenOrange,
+                            checkedTrackColor = HalloweenDarkGrey,
+
+                            uncheckedThumbColor = LightGreen,
+                            uncheckedTrackColor = NavyBlue
+                        )
+                    )
+
                 }
             )
+
+
         },
         bottomBar = {
             NavigationBar(containerColor = currentTheme.background) {

@@ -32,6 +32,11 @@ class MainViewModel(app: Application) : AndroidViewModel(app) {
             places = dao.getAll()
         }
     }
+    //Goosebumps/Halloween switcher
+    var halloweenMode by mutableStateOf(false)
+    fun toggleTheme() {
+        halloweenMode = !halloweenMode
+    }
 
     private val fusedLocationClient = LocationServices.getFusedLocationProviderClient(app)
     var location by mutableStateOf<Location?>(null) // NOTE: import Android's built-in Location class  android.location.Location

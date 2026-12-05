@@ -31,6 +31,8 @@ import com.mapbox.maps.Style
 import com.mapbox.maps.extension.compose.style.MapStyle
 import com.mapbox.maps.extension.compose.annotation.generated.PointAnnotation
 import com.example.hauntedhalifax.R
+import com.example.hauntedhalifax.ui.theme.GoosebumpsTheme
+import com.example.hauntedhalifax.ui.theme.HalloweenTheme
 import com.mapbox.maps.extension.compose.annotation.IconImage
 //icon stuff
 import com.mapbox.maps.extension.compose.annotation.rememberIconImage
@@ -38,6 +40,19 @@ import com.mapbox.maps.extension.compose.annotation.rememberIconImage
 @OptIn(MapboxExperimental::class)
 @Composable
 fun MapScreen(viewModel: MainViewModel) {
+//Colour mode switching
+    val mapStyle =
+        if (viewModel.halloweenMode)
+            "mapbox://styles/mattbutch/cmx522k0w003w01p76vscgnpw"
+        else
+            "mapbox://styles/mattbutch/cmwyzhrbm00sh01rz7fg95iqb"
+    val currentTheme =
+        if (viewModel.halloweenMode)
+            HalloweenTheme
+        else
+            GoosebumpsTheme
+
+
 
     val location = viewModel.location
     val ghostIcon = rememberIconImage(R.drawable.ghostpoi
@@ -69,17 +84,18 @@ fun MapScreen(viewModel: MainViewModel) {
                 Attribution(Modifier.padding(bottom = 40.dp))
             },
             style = {
+
                 MapStyle(
-                    style = "mapbox://styles/mattbutch/cmwyzhrbm00sh01rz7fg95iqb"
+                    style = mapStyle
                 )
             },
         ) {
             Marker(
                 point = Point.fromLngLat(location.longitude, location.latitude),
                 text = "You are Here",
-                color = NavyBlue,
-                stroke = LightGreen,
-                innerColor = LightGreen
+                color = currentTheme.primary,
+                stroke = currentTheme.accent,
+                innerColor = currentTheme.accent
             )
           
             viewModel.places.forEach { place ->
@@ -90,7 +106,21 @@ fun MapScreen(viewModel: MainViewModel) {
                         point = Point.fromLngLat(lng, lat)
                     ) {
                         iconImage = ghostIcon
+
                         textField = place.name
+
+                        textColor = Color.White
+
+                        textHaloColor = currentTheme.accent
+                        textHaloWidth = 0.75
+
+                        textSize = 16.0
+
+                        textOffset = listOf(0.0, 2.0)
+
+                        iconHaloColor = currentTheme.accent
+                        iconHaloWidth = 3.0
+                        iconHaloBlur = 1.5
                     }
 
                 }
