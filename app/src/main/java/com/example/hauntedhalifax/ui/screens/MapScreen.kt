@@ -67,7 +67,7 @@ fun MapScreen(viewModel: MainViewModel) {
                 MapStyle(
                     style = "mapbox://styles/mattbutch/cmwyzhrbm00sh01rz7fg95iqb"
                 )
-            },
+            }
         ) {
             Marker(
                 point = Point.fromLngLat(location.longitude, location.latitude),
