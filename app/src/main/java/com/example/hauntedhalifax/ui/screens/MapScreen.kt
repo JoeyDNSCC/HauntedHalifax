@@ -4,18 +4,25 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.foundation.Image
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Button
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.ModalBottomSheet
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.res.painterResource
+import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
 import com.example.hauntedhalifax.MainViewModel
 import com.example.hauntedhalifax.ui.theme.LightGreen
 import com.example.hauntedhalifax.ui.theme.NavyBlue
@@ -27,6 +34,8 @@ import com.mapbox.maps.extension.compose.annotation.Marker
 import com.mapbox.maps.extension.compose.style.MapStyle
 import com.mapbox.maps.extension.compose.annotation.generated.PointAnnotation
 import com.example.hauntedhalifax.R
+import com.example.hauntedhalifax.ui.theme.BodyFont
+import com.example.hauntedhalifax.ui.theme.Creepy
 import com.mapbox.maps.extension.compose.annotation.rememberIconImage
 
 @OptIn(MapboxExperimental::class, ExperimentalMaterial3Api::class)
@@ -38,7 +47,7 @@ fun MapScreen(viewModel: MainViewModel) {
 
     if (location == null) {
         Text("Loading...")
-    } 
+    }
     else {
         val selected = viewModel.selectedPlace
         val lat = selected?.latitude ?: location.latitude
@@ -96,11 +105,46 @@ fun MapScreen(viewModel: MainViewModel) {
 
             viewModel.selectedPlace?.let { place ->
                 ModalBottomSheet(
-                    onDismissRequest = { viewModel.selectPlace(null) }
+                    onDismissRequest = { viewModel.selectPlace(null) },
+                    containerColor = MaterialTheme.colorScheme.surface,
+                    contentColor = MaterialTheme.colorScheme.onSurface
                 ) {
-                    Column(Modifier.padding(18.dp)) {
-                        Text(place.name, style = MaterialTheme.typography.titleLarge)
-                        Text(place.address)
+                    Column(
+                        modifier = Modifier
+                            .fillMaxWidth(),
+                        verticalArrangement = Arrangement.spacedBy(8.dp)
+                    ) {
+                        // Header row
+                        Row(
+                            modifier = Modifier.fillMaxWidth().padding(start = 10.dp, end = 10.dp),
+                            horizontalArrangement = Arrangement.spacedBy(8.dp)
+                        ) {
+                            Column(
+                                modifier = Modifier
+                                    .padding(16.dp)
+                                    .weight(1f)
+                            ) {
+                                Text(
+                                    text = place.name,
+                                    style = MaterialTheme.typography.titleLarge,
+                                    fontFamily = Creepy,
+                                    color = MaterialTheme.colorScheme.primary
+                                )
+                                Text(
+                                    text = place.address,
+                                    fontFamily = BodyFont,
+                                    fontSize = 14.sp,
+                                    color = MaterialTheme.colorScheme.onSurface
+                                )
+                            }
+
+                            // TO-DO: center vertically
+                            Button(onClick = { viewModel.toggleFavourite(place) }) {
+                                Text(if (viewModel.isSelectedFavourite) "REMOVE FAVE" else "ADD FAVE")
+                            }
+                        }
+
+                        Spacer(modifier = Modifier.height(12.dp))
 
                         val imgId = when (place.imageName) {
                             "five_fishermen" -> R.drawable.five_fishermen
@@ -124,19 +168,29 @@ fun MapScreen(viewModel: MainViewModel) {
 
                         if (imgId != null) {
                             Image(
-                                painter = painterResource(imgId),
+                                painter = painterResource(id=imgId),
                                 contentDescription = place.name,
-                                modifier = Modifier.fillMaxWidth().height(200.dp),
-                                contentScale = ContentScale.Fit
+                                modifier = Modifier
+                                    .padding(horizontal = 20.dp)
+                                    .fillMaxWidth()
+                                    .height(200.dp)
+                                    .clip(RoundedCornerShape(12.dp)),
+                                contentScale = ContentScale.Crop
                             )
                         }
                     }
 
-                    Button(onClick = { viewModel.toggleFavourite(place) }) {
-                        Text(if (viewModel.isSelectedFavourite) "REMOVE FAVE" else "ADD FAVE")
-                    }
-
-                    Text(place.description)
+                    Text(
+                        text = place.description,
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .padding(start = 30.dp, end = 14.dp),
+                        fontFamily = BodyFont,
+                        fontSize = 15.sp,
+                        lineHeight = 22.sp,
+                        textAlign = TextAlign.Justify,
+                        color = MaterialTheme.colorScheme.onSurface
+                    )
                 }
             }
         }
