@@ -40,23 +40,23 @@ import com.mapbox.maps.extension.compose.annotation.rememberIconImage
 @OptIn(MapboxExperimental::class)
 @Composable
 fun MapScreen(viewModel: MainViewModel) {
-//Colour mode switching
-    val mapStyle =
-        if (viewModel.halloweenMode)
-            "mapbox://styles/mattbutch/cmx522k0w003w01p76vscgnpw"
-        else
-            "mapbox://styles/mattbutch/cmwyzhrbm00sh01rz7fg95iqb"
+
+    val location = viewModel.location
+    val ghostIcon = rememberIconImage(R.drawable.ghostpoi)
     val currentTheme =
         if (viewModel.halloweenMode)
             HalloweenTheme
         else
             GoosebumpsTheme
 
+    val mapStyle =
+        if (viewModel.halloweenMode)
+            "mapbox://styles/mattbutch/cmx522k0w003w01p76vscgnpw"
+        else
+            "mapbox://styles/mattbutch/cmwyzhrbm00sh01rz7fg95iqb"
 
 
-    val location = viewModel.location
-    val ghostIcon = rememberIconImage(R.drawable.ghostpoi
-    )
+
 
     if (location == null) {
         Text("Loading...")
@@ -84,7 +84,6 @@ fun MapScreen(viewModel: MainViewModel) {
                 Attribution(Modifier.padding(bottom = 40.dp))
             },
             style = {
-
                 MapStyle(
                     style = mapStyle
                 )
@@ -117,10 +116,6 @@ fun MapScreen(viewModel: MainViewModel) {
                         textSize = 16.0
 
                         textOffset = listOf(0.0, 2.0)
-
-                        iconHaloColor = currentTheme.accent
-                        iconHaloWidth = 3.0
-                        iconHaloBlur = 1.5
                     }
 
                 }

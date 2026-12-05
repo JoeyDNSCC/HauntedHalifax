@@ -1,0 +1,88 @@
+package com.example.hauntedhalifax.ui.screens
+
+import androidx.compose.foundation.background
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.items
+import androidx.compose.material3.Button
+import androidx.compose.material3.Card
+import androidx.compose.material3.CardDefaults
+import androidx.compose.material3.Text
+import androidx.compose.runtime.Composable
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.unit.dp
+import com.example.hauntedhalifax.MainViewModel
+import com.example.hauntedhalifax.ui.theme.BackgroundBlack
+import com.example.hauntedhalifax.ui.theme.GoosebumpsTheme
+import com.example.hauntedhalifax.ui.theme.HalloweenTheme
+import com.example.hauntedhalifax.ui.theme.LightGreen
+import com.example.hauntedhalifax.ui.theme.NavyBlue
+
+@Composable
+fun FavouritesScreen(
+    viewModel: MainViewModel,
+    onPlaceClick: () -> Unit
+) {
+    val currentTheme =
+        if (viewModel.halloweenMode)
+            HalloweenTheme
+        else
+            GoosebumpsTheme
+    LazyColumn(verticalArrangement = Arrangement.spacedBy(12.dp),
+        modifier = Modifier
+            .fillMaxSize()
+            .background(currentTheme.secondary)
+    ) {
+        if (viewModel.favourites.isEmpty()) {
+            item {
+                Text("NO FAVOURITES YET,\nADD SOME ON MAP SCREEN",
+                    modifier = Modifier.padding(16.dp),
+                    color = currentTheme.accent
+                )
+            }
+        } else {
+            items(items = viewModel.favourites) { item ->
+                Card(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .clickable {
+                            viewModel.selectPlace(item)
+                            onPlaceClick()
+                        },
+                    elevation = CardDefaults.cardElevation(
+                        defaultElevation = 2.dp
+                    ),
+                    colors = CardDefaults.cardColors(
+                        containerColor = currentTheme.secondary
+                    )
+                ) {
+                    Row {
+                        Column(
+                            modifier = Modifier
+                                .padding(16.dp)
+                                .weight(1f)
+                        ) {
+                            Text(
+                                text = item.name,
+                                color = currentTheme.accent
+                            )
+                            Text(
+                                text = item.address,
+                                color = currentTheme.accent
+                            )
+                        }
+                        Button(onClick = { viewModel.toggleFavourite(item) }) {
+                            Text("Remove")
+                        }
+                    }
+                }
+            }
+        }
+    }
+}

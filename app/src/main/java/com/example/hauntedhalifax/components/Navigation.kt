@@ -5,6 +5,7 @@ import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.Favorite
 import androidx.compose.material.icons.filled.Map
 import androidx.compose.material.icons.filled.NightsStay
 import androidx.compose.material3.AlertDialogDefaults.containerColor
@@ -30,6 +31,7 @@ import androidx.navigation.compose.composable
 import androidx.navigation.compose.currentBackStackEntryAsState
 import androidx.navigation.compose.rememberNavController
 import com.example.hauntedhalifax.MainViewModel
+import com.example.hauntedhalifax.ui.screens.FavouritesScreen
 import com.example.hauntedhalifax.ui.screens.MapScreen
 import com.example.hauntedhalifax.ui.theme.AnneRice
 import com.example.hauntedhalifax.ui.theme.BodyFont
@@ -157,6 +159,32 @@ fun Navigation(viewModel: MainViewModel) {
                         )
                     }
                 )
+                NavigationBarItem(
+                    selected = currentRoute == "favourites",
+                    onClick = {
+                        navController.navigate("favourites") {
+                            popUpTo(navController.graph.findStartDestination().id) {
+                                saveState = true
+                            }
+                            launchSingleTop = true
+                            restoreState = true
+                        }
+                    },
+                    icon = {
+                        Icon(
+                            imageVector = Icons.Default.Favorite,
+                            contentDescription = "Favourite Icon",
+                            tint = currentTheme.accent
+                        )
+                    },
+                    label = {
+                        Text(
+                            text = "Favourites",
+                            color = currentTheme.accent,
+                            fontFamily = BodyFont
+                        )
+                    }
+                )
             }
         }
     ) { innerPadding ->
@@ -169,6 +197,9 @@ fun Navigation(viewModel: MainViewModel) {
             // route strings and their result go here
             composable("map") {
                 MapScreen(viewModel)
+            }
+            composable("favourites") {
+                FavouritesScreen(viewModel, onPlaceClick = {navController.navigate("map")})
             }
         }
     }
