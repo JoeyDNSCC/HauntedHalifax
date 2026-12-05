@@ -17,7 +17,6 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.unit.dp
 import com.example.hauntedhalifax.MainViewModel
-import com.example.hauntedhalifax.data.HauntedLocation
 import com.example.hauntedhalifax.ui.theme.LightGreen
 import com.example.hauntedhalifax.ui.theme.NavyBlue
 import com.mapbox.geojson.Point
@@ -91,6 +90,7 @@ fun MapScreen(viewModel: MainViewModel) {
                         point = Point.fromLngLat(lng, lat)
                     ) {
                         iconImage = ghostIcon
+                        textField = place.name
                     }
 
                 }

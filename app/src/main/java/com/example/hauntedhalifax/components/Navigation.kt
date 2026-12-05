@@ -6,6 +6,7 @@ import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Map
+import androidx.compose.material3.AlertDialogDefaults.containerColor
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
 import androidx.compose.material3.NavigationBar
@@ -13,6 +14,7 @@ import androidx.compose.material3.NavigationBarItem
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
 import androidx.compose.material3.TopAppBar
+import androidx.compose.material3.TopAppBarDefaults.topAppBarColors
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
@@ -27,16 +29,22 @@ import com.example.hauntedhalifax.MainViewModel
 import com.example.hauntedhalifax.ui.screens.MapScreen
 import com.example.hauntedhalifax.ui.theme.BodyFont
 import com.example.hauntedhalifax.ui.theme.Creepy
+import com.example.hauntedhalifax.ui.theme.GoosebumpsTheme
+import com.example.hauntedhalifax.ui.theme.HalloweenTheme
 import com.example.hauntedhalifax.ui.theme.LightGreen
 
 //This OptIn is for the TopAppBar.
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
+
+
 fun Navigation(viewModel: MainViewModel) {
+    val halloweenMode = false;
 
     val navController = rememberNavController()
     val navBackStackEntry by navController.currentBackStackEntryAsState()
     val currentRoute = navBackStackEntry?.destination?.route
+    val currentTheme = GoosebumpsTheme
 
     // Begin: Ask permission to get device location.
     // Note: If permission is previously granted, the dialog won't appear and refreshLocation() will get called.
@@ -60,6 +68,9 @@ fun Navigation(viewModel: MainViewModel) {
     Scaffold(
         topBar = {
             TopAppBar(
+                colors = topAppBarColors(
+                    containerColor = currentTheme.primary
+                ),
                 title = {
                     Text(
                         // just a switch case with different syntax
@@ -69,7 +80,7 @@ fun Navigation(viewModel: MainViewModel) {
                             "favourites" -> "Favourites"
                             else -> "Haunted Halifax"
                         },
-                        color = LightGreen,
+                        color = currentTheme.accent,
                         fontFamily = Creepy,
                         fontSize = 28.sp
                     )
@@ -77,8 +88,7 @@ fun Navigation(viewModel: MainViewModel) {
             )
         },
         bottomBar = {
-            NavigationBar {
-
+            NavigationBar(containerColor = currentTheme.background) {
                 // this is the map button
                 // copy/paste this element and change the relevant parts to create a new navbar item
                 NavigationBarItem(
@@ -96,13 +106,14 @@ fun Navigation(viewModel: MainViewModel) {
                         Icon(
                             imageVector = Icons.Default.Map,
                             contentDescription = "Map",
-                            tint = LightGreen
+                            tint = currentTheme.accent
                         )
                     },
+
                     label = {
                         Text(
                             text = "Map",
-                            color = LightGreen,
+                            color = currentTheme.accent,
                             fontFamily = BodyFont
                         )
                     }
