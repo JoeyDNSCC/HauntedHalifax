@@ -11,6 +11,8 @@ import com.example.hauntedhalifax.R
 
 val Creepy = FontFamily(Font(R.font.creepsterregular))
 
+val AnneRice = FontFamily(Font(R.font.pirataone))
+
 val BodyFont = FontFamily(Font(R.font.arimoregular))
 
 val Typography = Typography(

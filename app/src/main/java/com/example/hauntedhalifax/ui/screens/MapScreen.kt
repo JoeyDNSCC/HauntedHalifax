@@ -18,6 +18,7 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.ModalBottomSheet
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.text.style.TextAlign
@@ -44,6 +45,18 @@ fun MapScreen(viewModel: MainViewModel) {
 
     val location = viewModel.location
     val ghostIcon = rememberIconImage(R.drawable.ghostpoi)
+    val currentTheme =
+        if (viewModel.halloweenMode)
+            HalloweenTheme
+        else
+            GoosebumpsTheme
+
+    val mapStyle =
+        if (viewModel.halloweenMode)
+            "mapbox://styles/mattbutch/cmx522k0w003w01p76vscgnpw"
+        else
+            "mapbox://styles/mattbutch/cmwyzhrbm00sh01rz7fg95iqb"
+
 
     if (location == null) {
         Text("Loading...")
@@ -74,16 +87,16 @@ fun MapScreen(viewModel: MainViewModel) {
             },
             style = {
                 MapStyle(
-                    style = "mapbox://styles/mattbutch/cmwyzhrbm00sh01rz7fg95iqb"
+                    style = mapStyle
                 )
             }
         ) {
             Marker(
                 point = Point.fromLngLat(location.longitude, location.latitude),
                 text = "You are Here",
-                color = NavyBlue,
-                stroke = LightGreen,
-                innerColor = LightGreen
+                color = currentTheme.primary,
+                stroke = currentTheme.accent,
+                innerColor = currentTheme.accent
             )
           
             viewModel.places.forEach { place ->
@@ -94,12 +107,17 @@ fun MapScreen(viewModel: MainViewModel) {
                         point = Point.fromLngLat(lng, lat)
                     ) {
                         iconImage = ghostIcon
+                        textField = place.name
+                        textColor = Color.White
+                        textHaloColor = currentTheme.accent
+                        textHaloWidth = 0.75
+                        textSize = 16.0
+                        textOffset = listOf(0.0, 2.0)
                         interactionsState.onClicked {
                             viewModel.selectPlace(place)
                             true
                         }
                     }
-
                 }
             }
 
