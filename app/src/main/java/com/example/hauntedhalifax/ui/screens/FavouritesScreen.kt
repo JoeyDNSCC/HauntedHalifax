@@ -11,14 +11,18 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.material3.Button
+import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
 import com.example.hauntedhalifax.MainViewModel
+import com.example.hauntedhalifax.ui.theme.AnneRice
 import com.example.hauntedhalifax.ui.theme.BackgroundBlack
+import com.example.hauntedhalifax.ui.theme.Creepy
 import com.example.hauntedhalifax.ui.theme.GoosebumpsTheme
 import com.example.hauntedhalifax.ui.theme.HalloweenTheme
 import com.example.hauntedhalifax.ui.theme.LightGreen
@@ -34,6 +38,13 @@ fun FavouritesScreen(
             HalloweenTheme
         else
             GoosebumpsTheme
+    //Font
+    val currentDisplayFont =
+        if (viewModel.halloweenMode)
+            AnneRice
+        else
+            Creepy
+
     LazyColumn(verticalArrangement = Arrangement.spacedBy(12.dp),
         modifier = Modifier
             .fillMaxSize()
@@ -41,7 +52,7 @@ fun FavouritesScreen(
     ) {
         if (viewModel.favourites.isEmpty()) {
             item {
-                Text("NO FAVOURITES YET,\nADD SOME ON MAP SCREEN",
+                Text("No favourites yet,\nadd some on the map screen and you will see them here.",
                     modifier = Modifier.padding(16.dp),
                     color = currentTheme.accent
                 )
@@ -70,6 +81,8 @@ fun FavouritesScreen(
                         ) {
                             Text(
                                 text = item.name,
+                                fontFamily = currentDisplayFont,
+                                fontSize = 20.sp,
                                 color = currentTheme.accent
                             )
                             Text(
@@ -77,7 +90,14 @@ fun FavouritesScreen(
                                 color = currentTheme.accent
                             )
                         }
-                        Button(onClick = { viewModel.toggleFavourite(item) }) {
+                        Button(
+                            modifier = Modifier.padding(top = 20.dp, bottom=20.dp, end=12.dp),
+                            onClick = { viewModel.toggleFavourite(item) },
+                            colors = ButtonDefaults.buttonColors(
+                                containerColor = currentTheme.accent,
+                                contentColor = currentTheme.primary
+                            )
+                        ) {
                             Text("Remove")
                         }
                     }
