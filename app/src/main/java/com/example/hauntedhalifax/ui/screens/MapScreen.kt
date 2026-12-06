@@ -18,6 +18,7 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Button
+import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.ModalBottomSheet
@@ -44,6 +45,9 @@ import com.mapbox.maps.Style
 import com.mapbox.maps.extension.compose.style.MapStyle
 import com.mapbox.maps.extension.compose.annotation.generated.PointAnnotation
 import com.example.hauntedhalifax.R
+import com.example.hauntedhalifax.ui.theme.AnneRice
+import com.example.hauntedhalifax.ui.theme.BodyFont
+import com.example.hauntedhalifax.ui.theme.Creepy
 import com.example.hauntedhalifax.ui.theme.GoosebumpsTheme
 import com.example.hauntedhalifax.ui.theme.HalloweenTheme
 import com.mapbox.maps.extension.compose.annotation.IconImage
@@ -67,6 +71,14 @@ fun MapScreen(viewModel: MainViewModel) {
             "mapbox://styles/mattbutch/cmx522k0w003w01p76vscgnpw"
         else
             "mapbox://styles/mattbutch/cmwyzhrbm00sh01rz7fg95iqb"
+
+
+    //Font
+    val currentDisplayFont =
+        if (viewModel.halloweenMode)
+            AnneRice
+        else
+            Creepy
 
 
 
@@ -137,8 +149,8 @@ fun MapScreen(viewModel: MainViewModel) {
             viewModel.selectedPlace?.let { place ->
                 ModalBottomSheet(
                     onDismissRequest = { viewModel.selectPlace(null) },
-                    containerColor = MaterialTheme.colorScheme.surface,
-                    contentColor = MaterialTheme.colorScheme.onSurface
+                    containerColor = currentTheme.secondary,
+                    contentColor = currentTheme.primary
                 ) {
                     Column(
                         modifier = Modifier
@@ -158,20 +170,31 @@ fun MapScreen(viewModel: MainViewModel) {
                                 Text(
                                     text = place.name,
                                     style = MaterialTheme.typography.titleLarge,
-                                    fontFamily = Creepy,
-                                    color = MaterialTheme.colorScheme.primary
+                                    fontFamily = currentDisplayFont,
+                                    color = currentTheme.accent
                                 )
                                 Text(
                                     text = place.address,
                                     fontFamily = BodyFont,
                                     fontSize = 14.sp,
-                                    color = MaterialTheme.colorScheme.onSurface
+                                    color = currentTheme.accent
                                 )
                             }
 
                             // TO-DO: center vertically
-                            Button(onClick = { viewModel.toggleFavourite(place) }) {
-                                Text(if (viewModel.isSelectedFavourite) "REMOVE FAVE" else "ADD FAVE")
+                            Button(
+                                onClick = { viewModel.toggleFavourite(place) },
+                                colors = ButtonDefaults.buttonColors(
+                                    containerColor = currentTheme.accent,
+                                    contentColor = currentTheme.primary
+                                )
+                            ) {
+                                Text(
+                                    if (viewModel.isSelectedFavourite)
+                                        "REMOVE FAVE"
+                                    else
+                                        "ADD FAVE"
+                                )
                             }
                         }
 
