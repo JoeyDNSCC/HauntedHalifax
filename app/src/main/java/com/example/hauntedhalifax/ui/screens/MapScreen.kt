@@ -1,8 +1,13 @@
 package com.example.hauntedhalifax.ui.screens
 
+import android.icu.text.UnicodeSetSpanner
+import android.location.Location
 import androidx.compose.foundation.layout.Column
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import android.os.Bundle
+import androidx.activity.ComponentActivity
+import androidx.activity.compose.setContent
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Row
@@ -28,15 +33,21 @@ import com.example.hauntedhalifax.MainViewModel
 import com.example.hauntedhalifax.ui.theme.LightGreen
 import com.example.hauntedhalifax.ui.theme.NavyBlue
 import com.mapbox.geojson.Point
+//import com.mapbox.maps.Image
 import com.mapbox.maps.MapboxExperimental
 import com.mapbox.maps.extension.compose.MapboxMap
 import com.mapbox.maps.extension.compose.animation.viewport.rememberMapViewportState
 import com.mapbox.maps.extension.compose.annotation.Marker
+import com.mapbox.maps.plugin.attribution.Attribution
+import com.mapbox.maps.plugin.scalebar.ScaleBar
+import com.mapbox.maps.Style
 import com.mapbox.maps.extension.compose.style.MapStyle
 import com.mapbox.maps.extension.compose.annotation.generated.PointAnnotation
 import com.example.hauntedhalifax.R
-import com.example.hauntedhalifax.ui.theme.BodyFont
-import com.example.hauntedhalifax.ui.theme.Creepy
+import com.example.hauntedhalifax.ui.theme.GoosebumpsTheme
+import com.example.hauntedhalifax.ui.theme.HalloweenTheme
+import com.mapbox.maps.extension.compose.annotation.IconImage
+//icon stuff
 import com.mapbox.maps.extension.compose.annotation.rememberIconImage
 
 @OptIn(MapboxExperimental::class, ExperimentalMaterial3Api::class)
@@ -56,6 +67,8 @@ fun MapScreen(viewModel: MainViewModel) {
             "mapbox://styles/mattbutch/cmx522k0w003w01p76vscgnpw"
         else
             "mapbox://styles/mattbutch/cmwyzhrbm00sh01rz7fg95iqb"
+
+
 
 
     if (location == null) {

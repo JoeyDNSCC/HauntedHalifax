@@ -19,6 +19,8 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
 import com.example.hauntedhalifax.MainViewModel
 import com.example.hauntedhalifax.ui.theme.BackgroundBlack
+import com.example.hauntedhalifax.ui.theme.GoosebumpsTheme
+import com.example.hauntedhalifax.ui.theme.HalloweenTheme
 import com.example.hauntedhalifax.ui.theme.LightGreen
 import com.example.hauntedhalifax.ui.theme.NavyBlue
 
@@ -27,16 +29,21 @@ fun FavouritesScreen(
     viewModel: MainViewModel,
     onPlaceClick: () -> Unit
 ) {
+    val currentTheme =
+        if (viewModel.halloweenMode)
+            HalloweenTheme
+        else
+            GoosebumpsTheme
     LazyColumn(verticalArrangement = Arrangement.spacedBy(12.dp),
         modifier = Modifier
             .fillMaxSize()
-            .background(BackgroundBlack)
+            .background(currentTheme.secondary)
     ) {
         if (viewModel.favourites.isEmpty()) {
             item {
                 Text("NO FAVOURITES YET,\nADD SOME ON MAP SCREEN",
                     modifier = Modifier.padding(16.dp),
-                    color = LightGreen
+                    color = currentTheme.accent
                 )
             }
         } else {
@@ -52,7 +59,7 @@ fun FavouritesScreen(
                         defaultElevation = 2.dp
                     ),
                     colors = CardDefaults.cardColors(
-                        containerColor = NavyBlue
+                        containerColor = currentTheme.secondary
                     )
                 ) {
                     Row {
@@ -63,11 +70,11 @@ fun FavouritesScreen(
                         ) {
                             Text(
                                 text = item.name,
-                                color = LightGreen
+                                color = currentTheme.accent
                             )
                             Text(
                                 text = item.address,
-                                color = LightGreen
+                                color = currentTheme.accent
                             )
                         }
                         Button(onClick = { viewModel.toggleFavourite(item) }) {
