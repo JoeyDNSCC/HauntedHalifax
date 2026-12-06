@@ -171,6 +171,7 @@ fun MapScreen(viewModel: MainViewModel) {
                                     text = place.name,
                                     style = MaterialTheme.typography.titleLarge,
                                     fontFamily = currentDisplayFont,
+                                    fontSize = 24.sp,
                                     color = currentTheme.accent
                                 )
                                 Text(
@@ -183,6 +184,7 @@ fun MapScreen(viewModel: MainViewModel) {
 
                             // TO-DO: center vertically
                             Button(
+                                modifier = Modifier.padding(top = 20.dp, end=12.dp),
                                 onClick = { viewModel.toggleFavourite(place) },
                                 colors = ButtonDefaults.buttonColors(
                                     containerColor = currentTheme.accent,
