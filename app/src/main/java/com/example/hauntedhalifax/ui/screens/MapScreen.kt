@@ -1,8 +1,13 @@
 package com.example.hauntedhalifax.ui.screens
 
+import android.icu.text.UnicodeSetSpanner
+import android.location.Location
 import androidx.compose.foundation.layout.Column
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import android.os.Bundle
+import androidx.activity.ComponentActivity
+import androidx.activity.compose.setContent
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Row
@@ -13,11 +18,13 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Button
+import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.ModalBottomSheet
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.text.style.TextAlign
@@ -27,15 +34,24 @@ import com.example.hauntedhalifax.MainViewModel
 import com.example.hauntedhalifax.ui.theme.LightGreen
 import com.example.hauntedhalifax.ui.theme.NavyBlue
 import com.mapbox.geojson.Point
+//import com.mapbox.maps.Image
 import com.mapbox.maps.MapboxExperimental
 import com.mapbox.maps.extension.compose.MapboxMap
 import com.mapbox.maps.extension.compose.animation.viewport.rememberMapViewportState
 import com.mapbox.maps.extension.compose.annotation.Marker
+import com.mapbox.maps.plugin.attribution.Attribution
+import com.mapbox.maps.plugin.scalebar.ScaleBar
+import com.mapbox.maps.Style
 import com.mapbox.maps.extension.compose.style.MapStyle
 import com.mapbox.maps.extension.compose.annotation.generated.PointAnnotation
 import com.example.hauntedhalifax.R
+import com.example.hauntedhalifax.ui.theme.AnneRice
 import com.example.hauntedhalifax.ui.theme.BodyFont
 import com.example.hauntedhalifax.ui.theme.Creepy
+import com.example.hauntedhalifax.ui.theme.GoosebumpsTheme
+import com.example.hauntedhalifax.ui.theme.HalloweenTheme
+import com.mapbox.maps.extension.compose.annotation.IconImage
+//icon stuff
 import com.mapbox.maps.extension.compose.annotation.rememberIconImage
 
 @OptIn(MapboxExperimental::class, ExperimentalMaterial3Api::class)
@@ -44,6 +60,28 @@ fun MapScreen(viewModel: MainViewModel) {
 
     val location = viewModel.location
     val ghostIcon = rememberIconImage(R.drawable.ghostpoi)
+    val currentTheme =
+        if (viewModel.halloweenMode)
+            HalloweenTheme
+        else
+            GoosebumpsTheme
+
+    val mapStyle =
+        if (viewModel.halloweenMode)
+            "mapbox://styles/mattbutch/cmx522k0w003w01p76vscgnpw"
+        else
+            "mapbox://styles/mattbutch/cmwyzhrbm00sh01rz7fg95iqb"
+
+
+    //Font
+    val currentDisplayFont =
+        if (viewModel.halloweenMode)
+            AnneRice
+        else
+            Creepy
+
+
+
 
     if (location == null) {
         Text("Loading...")
@@ -74,16 +112,16 @@ fun MapScreen(viewModel: MainViewModel) {
             },
             style = {
                 MapStyle(
-                    style = "mapbox://styles/mattbutch/cmwyzhrbm00sh01rz7fg95iqb"
+                    style = mapStyle
                 )
             }
         ) {
             Marker(
                 point = Point.fromLngLat(location.longitude, location.latitude),
                 text = "You are Here",
-                color = NavyBlue,
-                stroke = LightGreen,
-                innerColor = LightGreen
+                color = currentTheme.primary,
+                stroke = currentTheme.accent,
+                innerColor = currentTheme.accent
             )
           
             viewModel.places.forEach { place ->
@@ -94,20 +132,25 @@ fun MapScreen(viewModel: MainViewModel) {
                         point = Point.fromLngLat(lng, lat)
                     ) {
                         iconImage = ghostIcon
+                        textField = place.name
+                        textColor = Color.White
+                        textHaloColor = currentTheme.accent
+                        textHaloWidth = 0.75
+                        textSize = 16.0
+                        textOffset = listOf(0.0, 2.0)
                         interactionsState.onClicked {
                             viewModel.selectPlace(place)
                             true
                         }
                     }
-
                 }
             }
 
             viewModel.selectedPlace?.let { place ->
                 ModalBottomSheet(
                     onDismissRequest = { viewModel.selectPlace(null) },
-                    containerColor = MaterialTheme.colorScheme.surface,
-                    contentColor = MaterialTheme.colorScheme.onSurface
+                    containerColor = currentTheme.secondary,
+                    contentColor = currentTheme.primary
                 ) {
                     Column(
                         modifier = Modifier
@@ -127,20 +170,33 @@ fun MapScreen(viewModel: MainViewModel) {
                                 Text(
                                     text = place.name,
                                     style = MaterialTheme.typography.titleLarge,
-                                    fontFamily = Creepy,
-                                    color = MaterialTheme.colorScheme.primary
+                                    fontFamily = currentDisplayFont,
+                                    fontSize = 24.sp,
+                                    color = currentTheme.accent
                                 )
                                 Text(
                                     text = place.address,
                                     fontFamily = BodyFont,
                                     fontSize = 14.sp,
-                                    color = MaterialTheme.colorScheme.onSurface
+                                    color = currentTheme.accent
                                 )
                             }
 
                             // TO-DO: center vertically
-                            Button(onClick = { viewModel.toggleFavourite(place) }) {
-                                Text(if (viewModel.isSelectedFavourite) "REMOVE FAVE" else "ADD FAVE")
+                            Button(
+                                modifier = Modifier.padding(top = 20.dp, end=12.dp),
+                                onClick = { viewModel.toggleFavourite(place) },
+                                colors = ButtonDefaults.buttonColors(
+                                    containerColor = currentTheme.accent,
+                                    contentColor = currentTheme.primary
+                                )
+                            ) {
+                                Text(
+                                    if (viewModel.isSelectedFavourite)
+                                        "REMOVE FAVE"
+                                    else
+                                        "ADD FAVE"
+                                )
                             }
                         }
 

@@ -7,7 +7,9 @@ plugins {
 android {
     namespace = "com.example.hauntedhalifax"
     compileSdk {
-        version = release(37)
+        version = release(37) {
+            minorApiLevel = 1
+        }
     }
 
     defaultConfig {
@@ -56,6 +58,7 @@ dependencies {
     implementation("com.mapbox.maps:android-ndk27:11.36.0")
     // mapbox with jetpack compose
     implementation("com.mapbox.extension:maps-compose-ndk27:11.36.0")
+    implementation(libs.androidx.ui.graphics)
 
     //room
     val room_version = "3.0.3"
