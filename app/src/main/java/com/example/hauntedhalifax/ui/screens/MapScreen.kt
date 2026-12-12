@@ -60,6 +60,10 @@ fun MapScreen(viewModel: MainViewModel) {
 
     val location = viewModel.location
     val ghostIcon = rememberIconImage(R.drawable.ghostpoi)
+    val houseIcon = rememberIconImage(R.drawable.hauntedhouse)
+    val churchIcon = rememberIconImage(R.drawable.churchicon)
+    val graveyardIcon = rememberIconImage(R.drawable.graveyard)
+
     val currentTheme =
         if (viewModel.halloweenMode)
             HalloweenTheme
@@ -125,13 +129,39 @@ fun MapScreen(viewModel: MainViewModel) {
             )
           
             viewModel.places.forEach { place ->
+                val markerIcon =
+                    if (
+                        place.imageName == "st_paul_anglican_church" ||
+                        place.imageName == "all_saints_cathedral"
+                    ) {
+                        churchIcon
+                    }
+                    else if (
+                        place.imageName == "old_burying_ground"
+                    ) {
+                        graveyardIcon
+                    }
+                    else if (
+                        place.imageName == "henry_house" ||
+                        place.imageName == "waverley_inn" ||
+                        place.imageName == "shirreff_hall" ||
+                        place.imageName == "stoddard_house" ||
+                        place.imageName == "caldwell_hill_house"
+                    ) {
+                        houseIcon
+                    }
+                    else {
+                        ghostIcon
+                    }
+
+
                 val lat = place.latitude
                 val lng = place.longitude
                 if (lat != null && lng != null) {
                     PointAnnotation(
                         point = Point.fromLngLat(lng, lat)
                     ) {
-                        iconImage = ghostIcon
+                        iconImage = markerIcon
                         textField = place.name
                         textColor = Color.White
                         textHaloColor = currentTheme.accent
