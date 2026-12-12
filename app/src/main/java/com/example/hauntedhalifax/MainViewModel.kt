@@ -14,6 +14,8 @@ import com.example.hauntedhalifax.data.AppDatabase
 import com.example.hauntedhalifax.data.Favourite
 import com.example.hauntedhalifax.data.HauntedPlace
 import com.example.hauntedhalifax.data.MIGRATION_1_2
+import com.example.hauntedhalifax.data.MIGRATION_2_3
+import com.example.hauntedhalifax.data.Route
 import com.google.android.gms.location.LocationServices
 import com.google.android.gms.location.Priority
 import kotlinx.coroutines.launch
@@ -22,11 +24,12 @@ class MainViewModel(app: Application) : AndroidViewModel(app) {
 
     private val db = Room.databaseBuilder<AppDatabase>(app, "haunted_halifax.db")
         .createFromAsset("database/haunted_halifax.db")
-        .addMigrations(MIGRATION_1_2)
+        .addMigrations(MIGRATION_1_2, MIGRATION_2_3)
         .build()
 
     private val dao = db.hauntedPlaceDao()
     private val favDao = db.favouriteDao()
+    private val routeDao = db.routeDao()
 
     var places by mutableStateOf<List<HauntedPlace>>(emptyList())
         private set
@@ -38,6 +41,12 @@ class MainViewModel(app: Application) : AndroidViewModel(app) {
         private set
 
     var isSelectedFavourite by mutableStateOf(false)
+        private set
+
+    var routes by mutableStateOf<List<Route>>(emptyList())
+        private set
+
+    var selectedRoute by mutableStateOf<Route?>(null)
         private set
 
     fun selectPlace(place: HauntedPlace?) {
@@ -63,6 +72,7 @@ class MainViewModel(app: Application) : AndroidViewModel(app) {
         viewModelScope.launch {
             places = dao.getAll()
             favourites = favDao.getFavourites()
+            routes = routeDao.getAll()
         }
     }
     //Goosebumps/Halloween switcher
