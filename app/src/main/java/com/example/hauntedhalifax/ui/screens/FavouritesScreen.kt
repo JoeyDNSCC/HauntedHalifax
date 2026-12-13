@@ -4,6 +4,7 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -46,9 +47,10 @@ fun FavouritesScreen(
             Creepy
 
     LazyColumn(verticalArrangement = Arrangement.spacedBy(12.dp),
+        contentPadding = PaddingValues(16.dp),
         modifier = Modifier
             .fillMaxSize()
-            .background(currentTheme.secondary)
+            .background(currentTheme.primary)
     ) {
         if (viewModel.favourites.isEmpty()) {
             item {

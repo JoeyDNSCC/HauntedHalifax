@@ -8,6 +8,7 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Favorite
 import androidx.compose.material.icons.filled.Map
 import androidx.compose.material.icons.filled.NightsStay
+import androidx.compose.material.icons.filled.Route
 import androidx.compose.material3.AlertDialogDefaults.containerColor
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
@@ -33,6 +34,7 @@ import androidx.navigation.compose.rememberNavController
 import com.example.hauntedhalifax.MainViewModel
 import com.example.hauntedhalifax.ui.screens.FavouritesScreen
 import com.example.hauntedhalifax.ui.screens.MapScreen
+import com.example.hauntedhalifax.ui.screens.RoutesScreen
 import com.example.hauntedhalifax.ui.theme.AnneRice
 import com.example.hauntedhalifax.ui.theme.BodyFont
 import com.example.hauntedhalifax.ui.theme.Creepy
@@ -91,7 +93,7 @@ fun Navigation(viewModel: MainViewModel) {
         topBar = {
             TopAppBar(
                 colors = topAppBarColors(
-                    containerColor = currentTheme.primary
+                    containerColor = currentTheme.background
                 ),
                 title = {
                     Text(
@@ -100,6 +102,7 @@ fun Navigation(viewModel: MainViewModel) {
                         text = when (currentRoute) {
                             "map" -> "Haunted Halifax"
                             "favourites" -> "Favourites"
+                            "routes" -> "Routes"
                             else -> "Haunted Halifax"
                         },
                         color = currentTheme.accent,
@@ -185,6 +188,33 @@ fun Navigation(viewModel: MainViewModel) {
                         )
                     }
                 )
+                NavigationBarItem(
+                    selected = currentRoute == "routes",
+                    onClick = {
+                        navController.navigate("routes") {
+                            popUpTo(navController.graph.findStartDestination().id) {
+                                saveState = true
+                            }
+                            launchSingleTop = true
+                            restoreState = true
+                        }
+                    },
+                    icon = {
+                        Icon(
+                            imageVector = Icons.Default.Route,
+                            contentDescription = "Routes Icon",
+                            tint = currentTheme.accent
+                        )
+                    },
+                    label = {
+                        Text(
+                            text = "Routes",
+                            color = currentTheme.accent,
+                            fontFamily = BodyFont
+                        )
+                    }
+                )
+
             }
         }
     ) { innerPadding ->
@@ -201,6 +231,10 @@ fun Navigation(viewModel: MainViewModel) {
             composable("favourites") {
                 FavouritesScreen(viewModel, onPlaceClick = {navController.navigate("map")})
             }
+            composable("routes") {
+                RoutesScreen(viewModel)
+            }
+
         }
     }
 }
