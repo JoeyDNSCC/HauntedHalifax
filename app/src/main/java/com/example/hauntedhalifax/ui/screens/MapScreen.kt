@@ -17,6 +17,7 @@ import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.ModalBottomSheet
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
@@ -40,6 +41,7 @@ import com.example.hauntedhalifax.ui.theme.BodyFont
 import com.example.hauntedhalifax.ui.theme.Creepy
 import com.example.hauntedhalifax.ui.theme.GoosebumpsTheme
 import com.example.hauntedhalifax.ui.theme.HalloweenTheme
+import com.mapbox.maps.CameraOptions
 import com.mapbox.maps.extension.compose.annotation.generated.PolylineAnnotation
 import com.mapbox.maps.extension.compose.annotation.rememberIconImage
 
@@ -84,16 +86,37 @@ fun MapScreen(viewModel: MainViewModel) {
         val lat = selected?.latitude ?: location.latitude
         val lng = selected?.longitude ?: location.longitude
 
+        val mapViewportState = rememberMapViewportState {
+            setCameraOptions {
+                zoom(15.0)
+                center(Point.fromLngLat(lng, lat))
+                pitch(0.0)
+                bearing(0.0)
+            }
+        }
+
+        LaunchedEffect(viewModel.selectedRoute) {
+
+            viewModel.selectedRoute?.let { route ->
+
+                val routePoints = RouteCoordinates.decode(route.coordinates)
+
+                if (routePoints.isNotEmpty()) {
+
+                    mapViewportState.flyTo(
+                        cameraOptions = CameraOptions.Builder()
+                            .center(routePoints.first())
+                            .zoom(16.0)
+                            .pitch(0.0)
+                            .bearing(0.0)
+                            .build()
+                    )
+                }
+            }
+        }
         MapboxMap(
             Modifier.fillMaxSize(),
-            mapViewportState = rememberMapViewportState {
-                setCameraOptions {
-                    zoom(15.0)
-                    center(Point.fromLngLat(lng, lat))
-                    pitch(0.0)
-                    bearing(0.0)
-                }
-            },
+            mapViewportState = mapViewportState,
             scaleBar = {
                 ScaleBar(Modifier.padding(top = 60.dp))
             },
