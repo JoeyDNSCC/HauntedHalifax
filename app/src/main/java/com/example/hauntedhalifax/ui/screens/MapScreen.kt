@@ -1,13 +1,8 @@
 package com.example.hauntedhalifax.ui.screens
 
-import android.icu.text.UnicodeSetSpanner
-import android.location.Location
 import androidx.compose.foundation.layout.Column
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
-import android.os.Bundle
-import androidx.activity.ComponentActivity
-import androidx.activity.compose.setContent
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Row
@@ -31,27 +26,21 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.example.hauntedhalifax.MainViewModel
-import com.example.hauntedhalifax.ui.theme.LightGreen
-import com.example.hauntedhalifax.ui.theme.NavyBlue
 import com.mapbox.geojson.Point
-//import com.mapbox.maps.Image
 import com.mapbox.maps.MapboxExperimental
 import com.mapbox.maps.extension.compose.MapboxMap
 import com.mapbox.maps.extension.compose.animation.viewport.rememberMapViewportState
 import com.mapbox.maps.extension.compose.annotation.Marker
-import com.mapbox.maps.plugin.attribution.Attribution
-import com.mapbox.maps.plugin.scalebar.ScaleBar
-import com.mapbox.maps.Style
 import com.mapbox.maps.extension.compose.style.MapStyle
 import com.mapbox.maps.extension.compose.annotation.generated.PointAnnotation
 import com.example.hauntedhalifax.R
+import com.example.hauntedhalifax.data.RouteCoordinates
 import com.example.hauntedhalifax.ui.theme.AnneRice
 import com.example.hauntedhalifax.ui.theme.BodyFont
 import com.example.hauntedhalifax.ui.theme.Creepy
 import com.example.hauntedhalifax.ui.theme.GoosebumpsTheme
 import com.example.hauntedhalifax.ui.theme.HalloweenTheme
-import com.mapbox.maps.extension.compose.annotation.IconImage
-//icon stuff
+import com.mapbox.maps.extension.compose.annotation.generated.PolylineAnnotation
 import com.mapbox.maps.extension.compose.annotation.rememberIconImage
 
 @OptIn(MapboxExperimental::class, ExperimentalMaterial3Api::class)
@@ -277,6 +266,19 @@ fun MapScreen(viewModel: MainViewModel) {
                         textAlign = TextAlign.Justify,
                         color = MaterialTheme.colorScheme.onSurface
                     )
+                }
+            }
+            viewModel.selectedRoute?.let { route ->
+
+                val routePoints = RouteCoordinates.decode(route.coordinates)
+
+                if (routePoints.size >= 2) {
+                    PolylineAnnotation(
+                        points = routePoints
+                    ) {
+                        lineColor = currentTheme.accent
+                        lineWidth = 5.0
+                    }
                 }
             }
         }
