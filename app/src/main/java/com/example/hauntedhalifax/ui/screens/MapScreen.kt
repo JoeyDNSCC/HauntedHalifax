@@ -268,17 +268,15 @@ fun MapScreen(viewModel: MainViewModel) {
                     )
                 }
             }
-            viewModel.selectedRoute?.let { route ->
+            // Draw the calculated walking route
+            if (viewModel.directionsPoints.isNotEmpty()) {
 
-                val routePoints = RouteCoordinates.decode(route.coordinates)
-
-                if (routePoints.size >= 2) {
-                    PolylineAnnotation(
-                        points = routePoints
-                    ) {
-                        lineColor = currentTheme.accent
-                        lineWidth = 5.0
-                    }
+                PolylineAnnotation(
+                    points = viewModel.directionsPoints
+                ) {
+                    lineColor = currentTheme.accent
+                    lineWidth = 6.0
+                    lineOpacity = 1.0
                 }
             }
         }
