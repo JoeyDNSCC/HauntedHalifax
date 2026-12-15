@@ -15,9 +15,11 @@ import com.example.hauntedhalifax.data.Favourite
 import com.example.hauntedhalifax.data.HauntedPlace
 import com.example.hauntedhalifax.data.MIGRATION_1_2
 import com.example.hauntedhalifax.data.MIGRATION_2_3
+import com.example.hauntedhalifax.data.MapboxDirectionsService
 import com.example.hauntedhalifax.data.Route
 import com.google.android.gms.location.LocationServices
 import com.google.android.gms.location.Priority
+import com.mapbox.geojson.Point
 import kotlinx.coroutines.launch
 
 class MainViewModel(app: Application) : AndroidViewModel(app) {
@@ -49,10 +51,57 @@ class MainViewModel(app: Application) : AndroidViewModel(app) {
     var selectedRoute by mutableStateOf<Route?>(null)
         private set
 
+    var directionsPoints by mutableStateOf<List<Point>>(emptyList())
+        private set
+
+    var isLoadingDirections by mutableStateOf(false)
+        private set
+
+    var directionsError by mutableStateOf<String?>(null)
+        private set
+
+    private val mapboxAccessToken =
+        app.getString(R.string.mapbox_access_token)
+
     fun selectPlace(place: HauntedPlace?) {
         selectedPlace = place
         viewModelScope.launch {
             isSelectedFavourite = place != null && favDao.isFavourite(place.id)
+        }
+    }
+
+    fun selectRoute(route: Route?) {
+
+        selectedRoute = route
+
+        // Clear the previous route
+        directionsPoints = emptyList()
+        directionsError = null
+
+        if (route == null) return
+
+        viewModelScope.launch {
+
+            isLoadingDirections = true
+
+            try {
+                directionsPoints =
+                    MapboxDirectionsService.getWalkingRoute(
+                        coordinatesJson = route.coordinates,
+                        accessToken = mapboxAccessToken
+                    )
+
+            } catch (e: Exception) {
+                directionsError = e.message
+                Log.e(
+                    "MainViewModel",
+                    "Failed to retrieve walking directions",
+                    e
+                )
+
+            } finally {
+                isLoadingDirections = false
+            }
         }
     }
 
@@ -94,6 +143,5 @@ class MainViewModel(app: Application) : AndroidViewModel(app) {
                 Log.i("MainViewModel", "Phone is location at $latlng.")
             }
     }
-
 
 }

@@ -1,13 +1,8 @@
 package com.example.hauntedhalifax.ui.screens
 
-import android.icu.text.UnicodeSetSpanner
-import android.location.Location
 import androidx.compose.foundation.layout.Column
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
-import android.os.Bundle
-import androidx.activity.ComponentActivity
-import androidx.activity.compose.setContent
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Row
@@ -22,6 +17,7 @@ import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.ModalBottomSheet
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
@@ -31,28 +27,25 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.example.hauntedhalifax.MainViewModel
-import com.example.hauntedhalifax.ui.theme.LightGreen
-import com.example.hauntedhalifax.ui.theme.NavyBlue
 import com.mapbox.geojson.Point
-//import com.mapbox.maps.Image
 import com.mapbox.maps.MapboxExperimental
 import com.mapbox.maps.extension.compose.MapboxMap
 import com.mapbox.maps.extension.compose.animation.viewport.rememberMapViewportState
 import com.mapbox.maps.extension.compose.annotation.Marker
-import com.mapbox.maps.plugin.attribution.Attribution
-import com.mapbox.maps.plugin.scalebar.ScaleBar
-import com.mapbox.maps.Style
 import com.mapbox.maps.extension.compose.style.MapStyle
 import com.mapbox.maps.extension.compose.annotation.generated.PointAnnotation
 import com.example.hauntedhalifax.R
+import com.example.hauntedhalifax.data.RouteCoordinates
 import com.example.hauntedhalifax.ui.theme.AnneRice
 import com.example.hauntedhalifax.ui.theme.BodyFont
 import com.example.hauntedhalifax.ui.theme.Creepy
 import com.example.hauntedhalifax.ui.theme.GoosebumpsTheme
 import com.example.hauntedhalifax.ui.theme.HalloweenTheme
-import com.mapbox.maps.extension.compose.annotation.IconImage
-//icon stuff
+import com.mapbox.maps.CameraOptions
+import com.mapbox.maps.extension.compose.annotation.generated.PolylineAnnotation
 import com.mapbox.maps.extension.compose.annotation.rememberIconImage
+import com.mapbox.maps.extension.style.layers.properties.generated.LineJoin
+import com.mapbox.maps.extension.style.layers.properties.generated.LineCap
 
 @OptIn(MapboxExperimental::class, ExperimentalMaterial3Api::class)
 @Composable
@@ -95,16 +88,37 @@ fun MapScreen(viewModel: MainViewModel) {
         val lat = selected?.latitude ?: location.latitude
         val lng = selected?.longitude ?: location.longitude
 
+        val mapViewportState = rememberMapViewportState {
+            setCameraOptions {
+                zoom(15.0)
+                center(Point.fromLngLat(lng, lat))
+                pitch(0.0)
+                bearing(0.0)
+            }
+        }
+
+        LaunchedEffect(viewModel.selectedRoute) {
+
+            viewModel.selectedRoute?.let { route ->
+
+                val routePoints = RouteCoordinates.decode(route.coordinates)
+
+                if (routePoints.isNotEmpty()) {
+
+                    mapViewportState.flyTo(
+                        cameraOptions = CameraOptions.Builder()
+                            .center(routePoints.first())
+                            .zoom(16.0)
+                            .pitch(0.0)
+                            .bearing(0.0)
+                            .build()
+                    )
+                }
+            }
+        }
         MapboxMap(
             Modifier.fillMaxSize(),
-            mapViewportState = rememberMapViewportState {
-                setCameraOptions {
-                    zoom(15.0)
-                    center(Point.fromLngLat(lng, lat))
-                    pitch(0.0)
-                    bearing(0.0)
-                }
-            },
+            mapViewportState = mapViewportState,
             scaleBar = {
                 ScaleBar(Modifier.padding(top = 60.dp))
             },
@@ -277,6 +291,24 @@ fun MapScreen(viewModel: MainViewModel) {
                         textAlign = TextAlign.Justify,
                         color = MaterialTheme.colorScheme.onSurface
                     )
+                }
+            }
+            // Draw the calculated walking route
+            if (viewModel.directionsPoints.isNotEmpty()) {
+
+                PolylineAnnotation(
+                    points = viewModel.directionsPoints
+                ) {
+                    lineColor = currentTheme.accent
+                    lineWidth = 6.0
+                    lineOpacity = 1.0
+
+                    lineBorderColor = currentTheme.primary
+                    lineBorderWidth = 2.0
+
+                    lineJoin = LineJoin.ROUND
+                    //lineCap = lineCap.ROUND
+                    // not sure why this import isnt working
                 }
             }
         }

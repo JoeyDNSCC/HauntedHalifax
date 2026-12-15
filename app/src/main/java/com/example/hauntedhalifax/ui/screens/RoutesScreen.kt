@@ -20,6 +20,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.example.hauntedhalifax.MainViewModel
+import com.example.hauntedhalifax.data.Route
 import com.example.hauntedhalifax.ui.theme.AnneRice
 import com.example.hauntedhalifax.ui.theme.BodyFont
 import com.example.hauntedhalifax.ui.theme.Creepy
@@ -28,7 +29,8 @@ import com.example.hauntedhalifax.ui.theme.HalloweenTheme
 
 @Composable
 fun RoutesScreen(
-    viewModel: MainViewModel
+    viewModel: MainViewModel,
+    onRouteClick: (Route) -> Unit
 ) {
     val currentTheme =
         if (viewModel.halloweenMode)
@@ -77,6 +79,9 @@ fun RoutesScreen(
                 }
 
                 Card(
+                    onClick = {
+                        onRouteClick(route)
+                    },
                     modifier = Modifier.fillMaxWidth(),
                     elevation = CardDefaults.cardElevation(defaultElevation = 2.dp),
                     colors = CardDefaults.cardColors(
