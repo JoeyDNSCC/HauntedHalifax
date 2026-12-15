@@ -56,6 +56,10 @@ class MainViewModel(app: Application) : AndroidViewModel(app) {
         }
     }
 
+    fun selectRoute(route: Route?) {
+        selectedRoute = route
+    }
+
     fun toggleFavourite(place: HauntedPlace) {
         viewModelScope.launch {
             if (favDao.isFavourite(place.id)) {
@@ -94,6 +98,5 @@ class MainViewModel(app: Application) : AndroidViewModel(app) {
                 Log.i("MainViewModel", "Phone is location at $latlng.")
             }
     }
-
 
 }

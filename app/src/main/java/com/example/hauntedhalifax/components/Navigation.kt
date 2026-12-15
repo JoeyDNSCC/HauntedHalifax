@@ -232,7 +232,13 @@ fun Navigation(viewModel: MainViewModel) {
                 FavouritesScreen(viewModel, onPlaceClick = {navController.navigate("map")})
             }
             composable("routes") {
-                RoutesScreen(viewModel)
+                RoutesScreen(
+                    viewModel = viewModel,
+                    onRouteClick = { route ->
+                        viewModel.selectRoute(route)
+                        navController.navigate("map")
+                    }
+                )
             }
 
         }
