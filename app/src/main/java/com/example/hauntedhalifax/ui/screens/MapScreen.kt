@@ -44,6 +44,8 @@ import com.example.hauntedhalifax.ui.theme.HalloweenTheme
 import com.mapbox.maps.CameraOptions
 import com.mapbox.maps.extension.compose.annotation.generated.PolylineAnnotation
 import com.mapbox.maps.extension.compose.annotation.rememberIconImage
+import com.mapbox.maps.extension.style.layers.properties.generated.LineJoin
+import com.mapbox.maps.extension.style.layers.properties.generated.LineCap
 
 @OptIn(MapboxExperimental::class, ExperimentalMaterial3Api::class)
 @Composable
@@ -300,6 +302,13 @@ fun MapScreen(viewModel: MainViewModel) {
                     lineColor = currentTheme.accent
                     lineWidth = 6.0
                     lineOpacity = 1.0
+
+                    lineBorderColor = currentTheme.primary
+                    lineBorderWidth = 2.0
+
+                    lineJoin = LineJoin.ROUND
+                    //lineCap = lineCap.ROUND
+                    // not sure why this import isnt working
                 }
             }
         }
